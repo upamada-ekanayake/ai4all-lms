@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+build/
+data/db.json
+data/*.tmp
+.env
+.env.local
+*.log
+*.tsbuildinfo
+.DS_Store
+.superpowers-temp/
+.design-md-temp/
+evidence/artifacts/
+test-results/
+playwright-report/
+next-env.d.ts

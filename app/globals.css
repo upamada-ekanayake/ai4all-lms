@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ring: #2a4269;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  @apply bg-canvas text-ink;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: #c8d5e8;
+}
+
+*:focus-visible {
+  outline: 2px solid #355380;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-white shadow-card;
+  }
+  .hairline {
+    @apply border-line;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink-muted;
+  }
+  .input {
+    @apply h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink placeholder:text-ink-faint focus:border-navy-400 focus:outline-none focus:ring-2 focus:ring-navy-200;
+  }
+  .table-head {
+    @apply bg-[#f9fafb] text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-subtle;
+  }
+  .nav-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-navy-50 hover:text-navy-800;
+  }
+  .nav-link-active {
+    @apply bg-navy-800 text-white hover:bg-navy-800 hover:text-white;
+  }
+  .prose-lesson p {
+    @apply mb-4 text-[15px] leading-7 text-ink-muted;
+  }
+}
+
+.font-si {
+  font-family: var(--font-sinhala), "Iskoola Pota", "Nirmala UI", sans-serif;
+  line-height: 1.75;
+}
+.font-ta {
+  font-family: var(--font-tamil), "Nirmala UI", "Latha", sans-serif;
+  line-height: 1.75;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #d0d5dd transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #d0d5dd;
+  border-radius: 999px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
