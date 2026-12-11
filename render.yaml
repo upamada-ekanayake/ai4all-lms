@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ai4all-lms
+    runtime: node
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: AI4ALL_DATA_DIR
+        value: /opt/render/project/src/data
+      - key: AI4ALL_DEMO
+        value: "true"
+      - key: AI4ALL_SESSION_SECRET
+        generateValue: true
+    disk:
+      name: ai4all-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
