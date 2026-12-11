@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { updateDb } from "@/lib/db";
 import { ensureTrack, addActivity, addNotification } from "@/lib/queries";
-import { WATCH_THRESHOLD, computeProgress, isTrackComplete } from "@/lib/progress";
+import { computeProgress, isTrackComplete } from "@/lib/progress";
+import { validateWatchReport, migrateCoverage, WATCH_THRESHOLD } from "@/lib/watch";
 import { ALL_LESSONS, CANONICAL_COURSE_ID, lessonById } from "@/lib/content";
-import type { Language } from "@/lib/types";
+import type { CoverageInterval, Language, LessonProgress } from "@/lib/types";
 
 export async function POST(request: Request) {
   const user = await getSessionUser();
@@ -14,29 +15,50 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as {
     language?: Language;
     lessonId?: string;
-    watched?: number;
-    markComplete?: boolean;
+    duration?: number;
+    playedSeconds?: number;
+    segments?: CoverageInterval[];
   };
   const language = (["en", "si", "ta"].includes(body.language ?? "") ? body.language : user.language) as Language;
   const lesson = lessonById(body.lessonId ?? "");
   if (!lesson) return NextResponse.json({ error: "Unknown lesson" }, { status: 400 });
 
-  const watched = Math.max(0, Math.min(100, Math.round(Number(body.watched) || 0)));
-
-  const result = updateDb((db) => {
+  const now = Date.now();
+  const outcome = updateDb((db) => {
     const track = ensureTrack(db, user.id, language, CANONICAL_COURSE_ID);
-    const entry = track.lessons[lesson.id] ?? { watched: 0, completed: false };
-    const wasComplete = entry.completed;
-    entry.watched = Math.max(entry.watched, watched);
-    if ((watched >= WATCH_THRESHOLD || body.markComplete === true) && !entry.completed) {
-      entry.completed = true;
-      entry.completedAt = new Date().toISOString();
+    const current: LessonProgress = migrateCoverage(
+      track.lessons[lesson.id] ?? { watched: 0, completed: false, coverage: [] },
+    );
+    const validation = validateWatchReport(
+      current,
+      {
+        duration: Number(body.duration),
+        playedSeconds: Number(body.playedSeconds),
+        segments: Array.isArray(body.segments) ? body.segments : [],
+      },
+      now,
+    );
+
+    if (!validation.ok) {
+      return { rejected: validation.error } as const;
     }
+
+    const wasComplete = current.completed;
+    const entry: LessonProgress = {
+      ...current,
+      watched: validation.watched,
+      coverage: validation.coverage,
+      lastProgressAt: new Date(now).toISOString(),
+      // Completion follows verified coverage only. It never trusts a flag or position.
+      completed: validation.watched >= WATCH_THRESHOLD,
+    };
+    if (entry.completed && !entry.completedAt) entry.completedAt = new Date(now).toISOString();
+    if (!entry.completed) delete entry.completedAt;
     track.lessons[lesson.id] = entry;
     track.lastLessonId = lesson.id;
-    track.lastActiveAt = new Date().toISOString();
-    const languageName = language === "si" ? "Sinhala" : language === "ta" ? "Tamil" : "English";
+    track.lastActiveAt = new Date(now).toISOString();
 
+    const languageName = language === "si" ? "Sinhala" : language === "ta" ? "Tamil" : "English";
     if (entry.completed && !wasComplete) {
       addActivity(db, user.id, user.name, "lesson", `Completed “${lesson.copy[language].title}” in ${languageName}`);
       if (isTrackComplete(track) && track.quizPassed) {
@@ -59,5 +81,8 @@ export async function POST(request: Request) {
     };
   });
 
-  return NextResponse.json(result);
+  if ("rejected" in outcome) {
+    return NextResponse.json({ error: outcome.rejected, code: "IMPLAUSIBLE_PROGRESS" }, { status: 422 });
+  }
+  return NextResponse.json(outcome);
 }

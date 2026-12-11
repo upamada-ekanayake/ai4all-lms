@@ -117,7 +117,7 @@ export default async function CertificatesPage() {
                   <div className="mt-2"><Progress value={t.progress} tone={t.eligible ? "success" : "navy"} /></div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[10.5px] text-ink-subtle">
-                      {t.lessons}/{ALL_LESSONS.length} lessons · {t.quizPassed ? `assessment ${t.score}%` : "assessment not passed"}
+                      {t.lessons}/{ALL_LESSONS.length} lessons · {t.quizPassed ? `assessment ${t.score}% (current best)` : "assessment not passed"}
                     </p>
                     {t.eligible && !blockedByStatus ? (
                       <CertificateRequestButton language={t.code} size="sm" label={t.request?.status === "rejected" ? "Request again" : "Request certificate"} />
@@ -155,7 +155,6 @@ export default async function CertificatesPage() {
                 Submitted {formatDate(pending[0].requestedAt, true)} for the {LANGUAGES.find((l) => l.code === pending[0].language)?.label} track.
                 An administrator reviews it in the certificate management screen.
               </p>
-              <p className="mt-2 text-[10.5px] text-amber-700/70">Demo tip: switch to the administrator account to approve it.</p>
             </Card>
           )}
 
@@ -213,7 +212,7 @@ export default async function CertificatesPage() {
                   <th className="px-5 py-2.5">Course</th>
                   <th className="px-5 py-2.5">Language</th>
                   <th className="px-5 py-2.5">Requested</th>
-                  <th className="px-5 py-2.5">Score</th>
+                  <th className="px-5 py-2.5">Score at request</th>
                   <th className="px-5 py-2.5">Status</th>
                   <th className="px-5 py-2.5">Certificate</th>
                 </tr>

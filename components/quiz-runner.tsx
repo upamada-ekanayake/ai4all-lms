@@ -103,7 +103,7 @@ export function QuizRunner({
   const [aiTest, setAiTest] = useState<{ state: "idle" | "loading" | "blocked" | "error"; message?: string }>({ state: "idle" });
   const [now, setNow] = useState(Date.now());
   const submittedRef = useRef(false);
-  const lastWarningAt = useRef(0);
+  const warningTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const remaining = attempt
     ? Math.max(0, timeLimit - Math.floor((now - new Date(attempt.startedAt).getTime()) / 1000))
@@ -118,25 +118,45 @@ export function QuizRunner({
   }, []);
 
   useEffect(() => {
+    // Wait briefly before recording a hidden tab. A reload also hides the page and
+    // then destroys it, so the pending timer is cancelled instead of logging a
+    // false violation. A real tab switch stays hidden and is recorded.
     function onVisibility() {
-      if (document.visibilityState !== "hidden" || view !== "quiz" || !attempt) return;
-      const t = Date.now();
-      if (t - lastWarningAt.current < 1500) return;
-      lastWarningAt.current = t;
-      setWarningBanner("You left the assessment. This event was recorded for the instructor.");
-      void fetch("/api/quiz/warning", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ attemptId: attempt.id }),
-      })
-        .then((r) => r.json())
-        .then((d) => {
-          if (typeof d.warnings === "number") setWarnings(d.warnings);
+      if (view !== "quiz" || !attempt) return;
+      if (document.visibilityState === "visible") {
+        if (warningTimer.current) clearTimeout(warningTimer.current);
+        warningTimer.current = null;
+        return;
+      }
+      if (warningTimer.current) return;
+      warningTimer.current = setTimeout(() => {
+        warningTimer.current = null;
+        setWarningBanner("You left the assessment. This event was recorded for the instructor.");
+        void fetch("/api/quiz/warning", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ attemptId: attempt.id }),
         })
-        .catch(() => {});
+          .then((r) => r.json())
+          .then((d) => {
+            if (typeof d.warnings === "number") setWarnings(d.warnings);
+          })
+          .catch(() => {});
+      }, 1200);
+    }
+    function clearPending() {
+      if (warningTimer.current) clearTimeout(warningTimer.current);
+      warningTimer.current = null;
     }
     document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", clearPending);
+    window.addEventListener("beforeunload", clearPending);
+    return () => {
+      clearPending();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", clearPending);
+      window.removeEventListener("beforeunload", clearPending);
+    };
   }, [view, attempt]);
 
   useEffect(() => {

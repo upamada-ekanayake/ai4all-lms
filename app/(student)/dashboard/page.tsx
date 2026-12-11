@@ -59,9 +59,7 @@ export default async function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Course progress" value={`${summary.progress}%`} hint={`${summary.lessonsDone} of ${ALL_LESSONS.length} lessons complete`} icon={<Target className="h-4 w-4" />} />
         <Stat label="Lessons completed" value={summary.lessonsDone} hint={`Across the ${langMeta.label} track`} icon={<CheckCircle2 className="h-4 w-4" />} tone="teal" />
-        <Stat
-          label="Assessment"
-          value={summary.quizPassed ? `${summary.quizScore}%` : "Not taken"}
+                <Stat label="Assessment (best)" value={summary.quizPassed ? `${summary.quizScore}%` : "Not taken"}
           hint={summary.quizPassed ? "Pass mark reached" : "Pass mark is 60%"}
           icon={<ClipboardCheck className="h-4 w-4" />}
           tone={summary.quizPassed ? "teal" : "amber"}
@@ -107,6 +105,7 @@ export default async function DashboardPage() {
                   <span className="font-semibold text-navy-800">{summary.progress}%</span>
                 </div>
                 <Progress value={summary.progress} />
+                <p className="mt-1.5 text-[10px] text-ink-faint">Overall progress = lessons 80% + quiz 20%.</p>
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                 <div className="flex items-center gap-4 text-[11.5px] text-ink-subtle">
@@ -123,7 +122,7 @@ export default async function DashboardPage() {
           <div>
             <SectionHeading
               title="My courses"
-              description="Two catalog entries, one shared six-lesson sample course."
+              description="Explore your learning opportunities."
               action={<Link href="/my-courses" className="text-[12.5px] font-medium text-navy-700 hover:underline">View all</Link>}
             />
             <div className="grid gap-4 sm:grid-cols-2">

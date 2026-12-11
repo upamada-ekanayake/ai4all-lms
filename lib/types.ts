@@ -15,10 +15,16 @@ export interface User {
   title?: string;
 }
 
+export type CoverageInterval = [number, number];
+
 export interface LessonProgress {
-  watched: number; // highest watched percentage, 0-100
+  watched: number; // verified unique coverage percentage, 0-100
   completed: boolean;
   completedAt?: string;
+  /** Merged playback coverage intervals, in percent of the video. */
+  coverage?: CoverageInterval[];
+  /** Server time of the last accepted coverage report, used for rate checks. */
+  lastProgressAt?: string;
 }
 
 export interface TrackProgress {
@@ -45,6 +51,7 @@ export interface QuizAttempt {
   active: boolean;
   warnings: number;
   aiBlockedAttempts: number;
+  lastWarningAt?: string;
 }
 
 export interface CertificateRequest {

@@ -41,6 +41,18 @@ or a laptop screen; the layout also works at 390px.
 10. **Close (20s).** Reset the data. State the boundaries: synthetic records, demo
     authentication, no accreditation.
 
+## Testing the QR code with a phone
+
+1. Find the computer's LAN address, for example 192.168.1.2.
+2. Set `APP_BASE_URL=http://192.168.1.2:3000` in `.env.local`.
+3. Rebuild and start on all interfaces: `npm run build && npx next start -p 3000 -H 0.0.0.0`.
+4. Approve a certificate and download its PDF.
+5. Connect the phone to the same Wi-Fi network.
+6. Scan the QR code in the PDF. The browser should open `http://192.168.1.2:3000/verify/<id>` and show "Valid certificate".
+7. An invalid identifier should show "Certificate not found".
+
+Physical phone scanning was not performed in this prototype. Report only a real scan result.
+
 ## If something goes wrong
 
 - **AI answers say Demo answers:** no key is configured; this is expected.

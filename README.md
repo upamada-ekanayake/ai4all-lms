@@ -30,7 +30,7 @@ The first start seeds `data/db.json`. To start clean, delete that file or use
 **Presentation tools → Reset demo data**.
 
 Production check: `npm run build && npm start` (port 3000).
-Tests: `npm test` (32 tests). Type check: `npx tsc --noEmit`.
+Tests: `npm test` (45 tests). Type check: `npx tsc --noEmit`.
 
 ## Demo accounts
 
@@ -53,7 +53,7 @@ scenarios and resets the data.
 ## Gemini configuration
 
 1. Copy `.env.example` to `.env.local`.
-2. Set `GEMINI_API_KEY=...` (optionally `GEMINI_MODEL`, default `gemini-2.5-flash`).
+2. Set `GEMINI_API_KEY=...` (optionally `GEMINI_MODEL`, default `gemini-flash-lite-latest`).
 3. Restart the app.
 
 Without a key, the assistant uses a labelled demonstration answer library. The panel
@@ -62,8 +62,7 @@ is never sent to the browser. Live failure modes (invalid key, quota, timeout, m
 model, network) return a readable error with a retry control; they do not silently fake
 a live answer.
 
-`GET /api/ai` reports the active mode and model name. A successful live request has
-**not** been verified in this delivery because no valid key was available.
+`GET /api/ai` reports the active mode and model name. Live mode was verified with the configured key on 2026-12-11. Set `GEMINI_MODEL` to any model your Google AI account supports if the default is unavailable.
 
 ## Lesson video
 
@@ -96,6 +95,8 @@ presentation shortcuts, not production controls.
 - `knowledge.md` — implementation notes for the next developer
 - `AGENTS.md` — agent setup and conventions
 - `evidence/screenshots/final/` — final screenshots and a rendered certificate
+- `evidence/manual-testing/` — original 57 manual testing screenshots
+- `evidence/regression-testing/` — post-fix regression screenshots
 
 ## Certificate verification
 

@@ -138,7 +138,7 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
         </div>
 
         <p className="text-[11.5px] leading-5 text-ink-faint">
-          This is a demonstration sign-in. Use a demo account below; no password recovery is available.
+          This is a demonstration sign-in. Use one of the prepared accounts below, or sign in with the demo credentials.
         </p>
 
         {error && (

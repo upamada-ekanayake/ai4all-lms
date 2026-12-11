@@ -72,3 +72,17 @@ Reviewed in this pass and fixed:
 
 Not visually verified: every admin sub-page at every width, print output, dark mode
 (not built).
+
+## Final presentation-readiness audit (2026-12-11)
+
+Additional checks:
+- TypeScript: pass (exit 0).
+- Vitest: 45/45 passed (5 files).
+- Production build: pass (exit 0).
+- Console check: 13 pages, 0 console/page/network errors.
+- Responsive check: 35 page/viewport combinations, 0 overflow (375-1920px).
+- Admin and instructor pages: 18 page/viewport combinations, 0 overflow, 0 console errors.
+- Live Gemini: GET /api/ai reported live mode; POST /api/ai returned a successful answer.
+- AI lock during assessment: API returned 423 while an attempt was active; UI showed the lock panel.
+- Certificate approval, rejection, notifications, PDF generation, and valid/invalid verification: exercised by the capture workflow and API calls.
+- QR physical phone scan: not performed. APP_BASE_URL supports a network-accessible base URL; phone instructions are in DEMO_GUIDE.md.

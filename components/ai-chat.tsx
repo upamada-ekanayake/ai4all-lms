@@ -184,7 +184,7 @@ export function AiChat({
 
       <div
         className="flex-1 space-y-3 overflow-y-auto bg-[#fbfcfe] p-4 scroll-thin"
-        style={{ maxHeight: fullPage ? "none" : 420, minHeight: 220 }}
+        style={{ maxHeight: fullPage ? "none" : 520, minHeight: 280 }}
       >
         {messages.length === 0 && (
           <div className="rounded-lg rounded-tl-sm border border-line bg-white p-3">

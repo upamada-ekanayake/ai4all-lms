@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { getDb, updateDb } from "@/lib/db";
-import { addActivity, addNotification } from "@/lib/queries";
+import { addActivity, addNotification, trackFor } from "@/lib/queries";
 import { languageName } from "@/lib/content";
+import { isEligibleForCertificate } from "@/lib/progress";
 import type { Certificate, CertificateRequest } from "@/lib/types";
 
 function newCertificateId(existing: string[]) {
@@ -40,8 +41,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Add a short reason for the rejection." }, { status: 400 });
   }
 
+  if (body.decision === "approve") {
+    const track = trackFor(db, target.userId, target.language, target.courseId);
+    if (!isEligibleForCertificate(track)) {
+      return NextResponse.json(
+        { error: "This student is no longer eligible. Verify all lesson coverage and the assessment before issuing a certificate." },
+        { status: 409 },
+      );
+    }
+  }
+
   const result = updateDb((fresh) => {
     const req = fresh.requests.find((r) => r.id === target.id) as CertificateRequest;
+
+    // Re-check inside the write: a second request must not issue a duplicate certificate.
+    if (req.status !== "pending" || fresh.certificates.some((c) => c.requestId === req.id)) {
+      return { conflict: true } as const;
+    }
+
     req.decidedAt = new Date().toISOString();
     req.decidedBy = admin.name;
 
@@ -93,5 +110,8 @@ export async function POST(request: Request) {
     return { status: "rejected" };
   });
 
+  if ("conflict" in result) {
+    return NextResponse.json({ error: "This request has already been reviewed." }, { status: 409 });
+  }
   return NextResponse.json({ ok: true, ...result });
 }

@@ -92,7 +92,7 @@ export default async function LearnPage({
               <div className="h-1 w-24 rounded-full bg-white/15">
                 <div className="h-1 rounded-full bg-teal-400" style={{ width: `${progress}%` }} />
               </div>
-              <span className="text-[10px] text-white/45">{progress}% · {done}/{ALL_LESSONS.length} lessons</span>
+              <span className="text-[10px] text-white/45" title="Lessons 80% · Quiz 20%">{progress}% · {done}/{ALL_LESSONS.length} lessons</span>
             </div>
           </div>
           <div className="hidden sm:block">
@@ -125,6 +125,7 @@ export default async function LearnPage({
                     <Progress value={progress} />
                     <span className="text-[10.5px] font-medium tabular-nums text-ink-subtle">{progress}%</span>
                   </div>
+                  <p className="mt-1 text-[9.5px] text-ink-faint">Lessons 80% · Quiz 20%</p>
                 </div>
                 <div className="max-h-[520px] overflow-y-auto p-2 scroll-thin">
                   {COURSE_MODULES.map((m) => (

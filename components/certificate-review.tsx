@@ -57,6 +57,7 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
   const [rejectMode, setRejectMode] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const [confirmApprove, setConfirmApprove] = useState(false);
 
   const filtered = useMemo(() => {
     return rows.filter((r) => {
@@ -75,11 +76,11 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
     all: rows.length,
   };
 
-  async function decide(decision: "approve" | "reject") {
-    if (!selected) return;
+  async function decide(decision: "approve" | "reject"): Promise<boolean> {
+    if (!selected) return false;
     if (decision === "reject" && reason.trim().length < 3) {
       setError("Add a short reason so the student understands the decision.");
-      return;
+      return false;
     }
     setBusy(true);
     setError("");
@@ -92,7 +93,7 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
     setBusy(false);
     if (!res.ok) {
       setError(data.error ?? "The decision could not be saved.");
-      return;
+      return false;
     }
     toast(decision === "approve" ? "Certificate approved and issued" : "Request rejected. The student has been notified.");
     const decidedAt = new Date().toISOString();
@@ -104,7 +105,9 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
     setStatus(decision === "approve" ? "approved" : "rejected");
     setRejectMode(false);
     setReason("");
+    setConfirmApprove(false);
     router.refresh();
+    return true;
   }
 
   return (
@@ -194,9 +197,10 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
                   </td>
                   <td className="px-3 py-3">
                     <p className="font-medium tabular-nums text-ink">{r.quizScore}%</p>
-                    <p className={cn("text-[10px]", r.quizScore >= 60 ? "text-emerald-700" : "text-red-600")}>
-                      {r.quizScore >= 60 ? "Passed" : "Below pass mark"}
-                    </p>
+                    <p className="text-[10px] text-ink-faint">at request</p>
+                    {r.bestScore !== null && r.bestScore !== r.quizScore && (
+                      <p className="text-[10px] text-ink-muted">now {r.bestScore}%</p>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-ink-muted">{formatDate(r.requestedAt)}</td>
                   <td className="px-3 py-3"><StatusPill status={r.status} /></td>
@@ -255,9 +259,15 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
                 <p className="mt-1 text-[10px] text-ink-faint">{selected.lessonsDone} of {selected.lessonTotal} lessons completed</p>
               </div>
               <div className="flex items-center justify-between rounded-md border border-line px-2.5 py-2 text-[11px]">
-                <span className="text-ink-subtle">Assessment score</span>
-                <span className={cn("font-semibold", selected.quizPassed ? "text-emerald-700" : "text-red-600")}>
-                  {selected.quizScore}% {selected.quizPassed ? "· Passed" : "· Not passed"}
+                <span className="text-ink-subtle">Assessment score at request</span>
+                <span className={cn("font-semibold", selected.quizScore >= 60 ? "text-emerald-700" : "text-red-600")}>
+                  {selected.quizScore}% {selected.quizScore >= 60 ? "· Passed" : "· Not passed"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between rounded-md border border-line px-2.5 py-2 text-[11px]">
+                <span className="text-ink-subtle">Current best score</span>
+                <span className={cn("font-semibold", selected.quizPassed ? "text-emerald-700" : "text-ink-muted")}>
+                  {selected.bestScore !== null ? `${selected.bestScore}%` : "—"} {selected.quizPassed ? "· Passed" : ""}
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-md border border-line px-2.5 py-2 text-[11px]">
@@ -288,8 +298,8 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
                   </div>
                 ) : (
                   <div className="flex gap-2">
-                    <Button variant="teal" size="md" className="flex-1" onClick={() => decide("approve")} disabled={busy}>
-                      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Approve
+                    <Button variant="teal" size="md" className="flex-1" onClick={() => setConfirmApprove(true)} disabled={busy}>
+                      <Check className="h-4 w-4" /> Approve
                     </Button>
                     <Button variant="secondary" size="md" className="flex-1" onClick={() => setRejectMode(true)}>
                       <X className="h-4 w-4" /> Reject
@@ -357,6 +367,77 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
           </div>
         </Card>
       </div>
+
+      {confirmApprove && selected && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/50 p-4" role="presentation">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="approve-title"
+            className="w-full max-w-[460px] rounded-xl border border-line bg-white p-5 shadow-xl"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+                <ShieldCheck className="h-4 w-4" />
+              </span>
+              <div>
+                <h3 id="approve-title" className="text-[16px] font-semibold text-navy-950">Approve and issue certificate?</h3>
+                <p className="mt-1 text-[11.5px] leading-5 text-ink-subtle">
+                  Check the record before you issue a certificate. This action creates the PDF and public verification record.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-line bg-[#fbfcfe] p-3">
+              <div className="col-span-2">
+                <p className="text-[10px] text-ink-faint">Student</p>
+                <p className="text-[12.5px] font-medium text-ink">{selected.studentName}</p>
+              </div>
+              <div>
+                <p className="text-[10px] text-ink-faint">Course</p>
+                <p className="text-[11.5px] font-medium text-ink">{selected.courseTitle}</p>
+              </div>
+              <div>
+                <p className="text-[10px] text-ink-faint">Language track</p>
+                <p className="text-[11.5px] font-medium text-ink">{selected.languageName}</p>
+              </div>
+              <div>
+                <p className="text-[10px] text-ink-faint">Learning completion</p>
+                <p className="text-[11.5px] font-medium text-ink">{selected.progress}% · {selected.lessonsDone}/{selected.lessonTotal} lessons</p>
+              </div>
+              <div>
+                <p className="text-[10px] text-ink-faint">Assessment score</p>
+                <p className="text-[11.5px] font-medium text-ink">{selected.quizScore}% · {selected.quizPassed ? "Passed" : "Not passed"}</p>
+              </div>
+              <div className="col-span-2 flex items-center justify-between rounded-md border border-line bg-white px-2.5 py-2">
+                <span className="text-[10.5px] text-ink-subtle">Eligibility</span>
+                {selected.progress >= 100 && selected.lessonsDone >= selected.lessonTotal && selected.quizPassed ? (
+                  <span className="text-[11px] font-semibold text-emerald-700">Eligible</span>
+                ) : (
+                  <span className="text-[11px] font-semibold text-red-600">Not eligible</span>
+                )}
+              </div>
+            </div>
+
+            {error && <p className="mt-2 text-[11px] text-red-600">{error}</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setConfirmApprove(false)} disabled={busy}>
+                Cancel
+              </Button>
+              <Button
+                variant="teal"
+                size="sm"
+                onClick={() => void decide("approve")}
+                disabled={busy || selected.progress < 100 || selected.lessonsDone < selected.lessonTotal || !selected.quizPassed}
+              >
+                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                {busy ? "Issuing…" : "Approve and issue certificate"}
+              </Button>
+            </div>
+            <p className="mt-2 text-right text-[10px] text-ink-faint">Eligibility is checked again on the server.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

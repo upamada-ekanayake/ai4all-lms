@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DB } from "./types";
 import { seedDatabase } from "./seed";
+import { migrateCoverage } from "./watch";
 
 const DATA_DIR = process.env.AI4ALL_DATA_DIR || path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
@@ -19,7 +20,14 @@ export function getDb(): DB {
   }
   try {
     const raw = fs.readFileSync(DB_FILE, "utf8");
-    return JSON.parse(raw) as DB;
+    const db = JSON.parse(raw) as DB;
+    // Records created before interval tracking stay readable and verifiable.
+    for (const track of db.progress) {
+      for (const [lessonId, entry] of Object.entries(track.lessons)) {
+        track.lessons[lessonId] = migrateCoverage(entry);
+      }
+    }
+    return db;
   } catch {
     const seeded = seedDatabase();
     writeDb(seeded);

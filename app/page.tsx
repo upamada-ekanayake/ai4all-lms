@@ -219,7 +219,7 @@ export default async function LandingPage() {
               <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-teal-700">Featured courses</p>
               <h2 className="text-[30px] font-semibold tracking-[-0.03em] text-navy-950">Start with a strong foundation</h2>
               <p className="mt-2 max-w-[520px] text-sm text-ink-muted">
-                Two entry points into one six-lesson sample course, so progress stays consistent.
+                Two entry points into the same six-lesson sample course, so progress stays consistent.
               </p>
             </div>
             <LinkButton href="/catalog" variant="secondary">
@@ -242,7 +242,7 @@ export default async function LandingPage() {
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-navy-900">{course.title}</h3>
-                    <span className="shrink-0 text-[11px] text-ink-subtle">{course.hours} hrs</span>
+                    <span className="shrink-0 text-[11px] text-ink-subtle" title="Estimated full-course duration">{course.hours} h estimated</span>
                   </div>
                   <p className="mt-1.5 text-[13px] leading-6 text-ink-muted">{course.description}</p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -250,6 +250,7 @@ export default async function LandingPage() {
                       <Badge key={t} tone="navy">{t}</Badge>
                     ))}
                   </div>
+                  <p className="mt-2 text-[10.5px] text-ink-faint">Sample video lessons total about 30 minutes.</p>
                   <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5">
                     <span className="text-[12px] text-ink-subtle">
                       {course.instructor} · English · සිංහල · தமிழ்
@@ -460,7 +461,7 @@ export default async function LandingPage() {
               <a className="font-medium text-navy-700 underline decoration-navy-200 underline-offset-2" href="mailto:support@ai4all.demo">
                 support@ai4all.demo
               </a>
-              .
+              . This is a demonstration contact, not a live support service.
             </p>
           </div>
           <div className="divide-y divide-line rounded-xl border border-line">

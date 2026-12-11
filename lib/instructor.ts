@@ -1,6 +1,6 @@
 import type { DB, User } from "./types";
 import { activeLanguage, trackFor } from "./queries";
-import { computeProgress } from "./progress";
+import { computeProgress, completedLessonCount } from "./progress";
 
 export function assignedBatches(db: DB, instructorId: string) {
   return db.batches.filter((b) => b.instructorId === instructorId);
@@ -21,6 +21,7 @@ export function instructorStudentsWithProgress(db: DB, instructorId: string) {
     return {
       student: s,
       progress: computeProgress(track),
+      lessonsDone: completedLessonCount(track),
       quizScore: track?.bestScore ?? attempt?.score ?? null,
       quizPassed: Boolean(track?.quizPassed),
       warnings: attempt?.warnings ?? 0,

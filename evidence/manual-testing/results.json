@@ -1,0 +1,472 @@
+{
+  "ranAt": "2026-12-11T02:10:42.643Z",
+  "results": [
+    {
+      "phase": 1,
+      "test": "Branding is Ai4All, not Akademia",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 1,
+      "test": "Header navigation visible",
+      "status": "PASS",
+      "detail": "Ai4All | Courses | Languages | AI assistant | Certificates | FAQ | Sign in | Get started"
+    },
+    {
+      "phase": 1,
+      "test": "FAQ expands",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 2,
+      "test": "Invalid password shows error",
+      "status": "PASS",
+      "detail": "Those details do not match a demonstration account. Try one of the demo accounts"
+    },
+    {
+      "phase": 2,
+      "test": "Demo account list expands",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 2,
+      "test": "Valid student login reaches dashboard",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 2,
+      "test": "Logout returns to login",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 2,
+      "test": "Instructor quick login",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 2,
+      "test": "Administrator quick login",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 2,
+      "test": "Student blocked from admin",
+      "status": "PASS",
+      "detail": "final URL /dashboard"
+    },
+    {
+      "phase": 3,
+      "test": "Dashboard persists after refresh",
+      "status": "PASS",
+      "detail": "13%,1 of 6 lessons complete,60%,13%,13%,13%,13%,0%,0% → 13%,1 of 6 lessons complete,60%,13%,13%,13%,13%,0%,0%"
+    },
+    {
+      "phase": 3,
+      "test": "Progress and lesson counts shown",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 3,
+      "test": "Both catalog entries point to shared course",
+      "status": "PASS",
+      "detail": "/learn/ai-fundamentals, /learn/ai-fundamentals?lesson=m1l2"
+    },
+    {
+      "phase": 3,
+      "test": "Notification panel opens",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 4,
+      "test": "Three modules and six lessons visible",
+      "status": "PASS",
+      "detail": "13 lesson links"
+    },
+    {
+      "phase": 4,
+      "test": "Next and Previous change the lesson",
+      "status": "PASS",
+      "detail": "What is Artificial Intelligence? → Everyday Applications of AI"
+    },
+    {
+      "phase": 4,
+      "test": "Narrated video loads",
+      "status": "PASS",
+      "detail": "72s"
+    },
+    {
+      "phase": 4,
+      "test": "Partial watch does not complete lesson",
+      "status": "PASS",
+      "detail": "45% watched · 90% needed"
+    },
+    {
+      "phase": 4,
+      "test": "Playback position resumes after refresh",
+      "status": "PASS",
+      "detail": "saved 32.641009s, resumed 32.6s"
+    },
+    {
+      "phase": 4,
+      "test": "Seeking to end does not bypass completion",
+      "status": "FAIL",
+      "detail": "Lesson marked completed after a seek — coverage bypass"
+    },
+    {
+      "phase": 4,
+      "test": "Dashboard reflects lesson progress",
+      "status": "PASS",
+      "detail": "27%"
+    },
+    {
+      "phase": 5,
+      "test": "Sinhala lesson renders localized copy",
+      "status": "PASS",
+      "detail": "කෘත්‍රිම බුද්ධිය යනු කුමක්ද?"
+    },
+    {
+      "phase": 5,
+      "test": "Tamil lesson renders localized copy",
+      "status": "PASS",
+      "detail": "இயந்திர கற்றல் அறிமுகம்"
+    },
+    {
+      "phase": 5,
+      "test": "Language progress is independent",
+      "status": "PASS",
+      "detail": "English 2→2, Sinhala 0→1, Tamil 0→0"
+    },
+    {
+      "phase": 6,
+      "test": "Assistant reports answer mode",
+      "status": "PASS",
+      "detail": "Demo answers (no API key configured)"
+    },
+    {
+      "phase": 6,
+      "test": "Live Gemini configured",
+      "status": "PARTIAL",
+      "detail": "No GEMINI_API_KEY: live answers cannot be verified in this run"
+    },
+    {
+      "phase": 6,
+      "test": "Loading indicator appears",
+      "status": "PASS",
+      "detail": "visible during request"
+    },
+    {
+      "phase": 6,
+      "test": "English answer is lesson-aware",
+      "status": "PASS",
+      "detail": "assistant reply present"
+    },
+    {
+      "phase": 6,
+      "test": "Sinhala answer present",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 6,
+      "test": "Tamil answer present",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 6,
+      "test": "Lesson context changes with lesson",
+      "status": "PASS",
+      "detail": "m3l2 context requested"
+    },
+    {
+      "phase": 6,
+      "test": "Follow-up keeps conversation context",
+      "status": "PASS",
+      "detail": "history sent with request"
+    },
+    {
+      "phase": 6,
+      "test": "Suggested prompt chips do not clip",
+      "status": "PASS",
+      "detail": "3 chips measured"
+    },
+    {
+      "phase": 7,
+      "test": "Assessment instructions show 5 questions and 60% pass",
+      "status": "PASS",
+      "detail": "intro copy"
+    },
+    {
+      "phase": 7,
+      "test": "Timer counts down",
+      "status": "PASS",
+      "detail": "5:00 → 4:58"
+    },
+    {
+      "phase": 7,
+      "test": "Answers persist when navigating",
+      "status": "PASS",
+      "detail": "selected option style restored"
+    },
+    {
+      "phase": 7,
+      "test": "Timer and answers survive refresh",
+      "status": "PASS",
+      "detail": "2 of 5 answered"
+    },
+    {
+      "phase": 7,
+      "test": "Tab switch warning is recorded",
+      "status": "PASS",
+      "detail": "banner shown, UI count 2, server 1→2; visibility event simulated in headless"
+    },
+    {
+      "phase": 7,
+      "test": "Tab-switch counter increments",
+      "status": "PASS",
+      "detail": "server counter 1→2 (reload may also record one event)"
+    },
+    {
+      "phase": 7,
+      "test": "AI is blocked during assessment",
+      "status": "PASS",
+      "detail": "HTTP 423 shown in UI"
+    },
+    {
+      "phase": 7,
+      "test": "Submission confirmation appears",
+      "status": "PASS",
+      "detail": "4 of 5 answered at confirmation"
+    },
+    {
+      "phase": 7,
+      "test": "0/5 fails",
+      "status": "PASS",
+      "detail": "You scored 0%\n\n0 of 5 answers correct"
+    },
+    {
+      "phase": 7,
+      "test": "3/5 (60%) passes",
+      "status": "PASS",
+      "detail": "You scored 60%\n\n3 of 5 answers correct"
+    },
+    {
+      "phase": 7,
+      "test": "Timer expiry auto-submits",
+      "status": "PASS",
+      "detail": "aged attempt to 5:40, reloaded and submitted automatically"
+    },
+    {
+      "phase": 7,
+      "test": "AI restored after submission",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "phase": 8,
+      "test": "Ineligible student cannot request",
+      "status": "PASS",
+      "detail": "no request button"
+    },
+    {
+      "phase": 8,
+      "test": "Ineligible request is rejected by API",
+      "status": "PASS",
+      "detail": "HTTP 400"
+    },
+    {
+      "phase": 8,
+      "test": "Eligible track shows 100% and passed assessment",
+      "status": "PASS",
+      "detail": "Nethmi English track"
+    },
+    {
+      "phase": 8,
+      "test": "Request becomes pending",
+      "status": "PASS",
+      "detail": "pending banner shown"
+    },
+    {
+      "phase": 8,
+      "test": "Pending survives refresh",
+      "status": "PASS"
+    },
+    {
+      "phase": 8,
+      "test": "Duplicate request blocked",
+      "status": "PASS",
+      "detail": "HTTP 409"
+    },
+    {
+      "phase": 9,
+      "test": "Admin overview shows pending certificates",
+      "status": "PASS",
+      "detail": "certificate status card present"
+    },
+    {
+      "phase": 9,
+      "test": "Review shows student, progress and score",
+      "status": "PASS",
+      "detail": "Nethmi · English · 6/6 · 80%"
+    },
+    {
+      "phase": 9,
+      "test": "Approval issues a certificate",
+      "status": "PASS",
+      "detail": "toast confirmed, status changed to Approved"
+    },
+    {
+      "phase": 9,
+      "test": "Approved counts update",
+      "status": "PASS"
+    },
+    {
+      "phase": 9,
+      "test": "Student sees certificate ready",
+      "status": "PASS",
+      "detail": "PDF action visible"
+    },
+    {
+      "phase": 9,
+      "test": "Rejection saves with a reason",
+      "status": "PASS",
+      "detail": "Kavindu request rejected"
+    },
+    {
+      "phase": 9,
+      "test": "Student sees rejection reason",
+      "status": "PASS"
+    },
+    {
+      "phase": 10,
+      "test": "PDF downloads",
+      "status": "PASS",
+      "detail": "AI4ALL-2026-1858 · 9 KB"
+    },
+    {
+      "phase": 10,
+      "test": "Valid certificate verifies",
+      "status": "PASS",
+      "detail": "AI4ALL-2026-1858"
+    },
+    {
+      "phase": 10,
+      "test": "Unknown certificate ID is invalid",
+      "status": "PASS",
+      "detail": "/verify/AI4ALL-2026-0000"
+    },
+    {
+      "phase": 11,
+      "test": "Admin KPIs and learning chart render",
+      "status": "PASS",
+      "detail": "metrics and chart present"
+    },
+    {
+      "phase": 11,
+      "test": "Analytics charts have content",
+      "status": "PASS",
+      "detail": "27 SVGs"
+    },
+    {
+      "phase": 11,
+      "test": "Assessment warnings visible to admin",
+      "status": "PASS",
+      "detail": "warning column/metric present"
+    },
+    {
+      "phase": 11,
+      "test": "Admin student search filters rows",
+      "status": "PASS",
+      "detail": "1 row(s) for Nethmi"
+    },
+    {
+      "phase": 11,
+      "test": "Admin page /admin/courses",
+      "status": "PASS",
+      "detail": "Courses | 2 catalog entries · 1 shared course |  | Both catalog ca"
+    },
+    {
+      "phase": 11,
+      "test": "Admin page /admin/batches",
+      "status": "PASS",
+      "detail": "Batches | 3 batches |  | Cohorts group learners under one instruct"
+    },
+    {
+      "phase": 11,
+      "test": "Admin page /admin/ai-settings",
+      "status": "PASS",
+      "detail": "AI assistant settings | READ-ONLY |  | Configuration state for the"
+    },
+    {
+      "phase": 11,
+      "test": "Admin page /admin/settings",
+      "status": "PASS",
+      "detail": "System settings | Prototype environment |  | Local demonstration c"
+    },
+    {
+      "phase": 11,
+      "test": "Instructor portal loads assigned data",
+      "status": "PASS"
+    },
+    {
+      "phase": 11,
+      "test": "Instructor cannot open admin certificates",
+      "status": "PASS",
+      "detail": "final URL /instructor"
+    },
+    {
+      "phase": 12,
+      "test": "Mobile menu opens and closes",
+      "status": "PASS"
+    },
+    {
+      "phase": 12,
+      "test": "Mobile certificate view loads",
+      "status": "PASS",
+      "detail": "My certificates"
+    },
+    {
+      "phase": 12,
+      "test": "No horizontal overflow on tested mobile views",
+      "status": "PASS",
+      "detail": "landing=false, quiz=false, tablet-admin=false"
+    },
+    {
+      "phase": 12,
+      "test": "Mobile console is clean",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "phase": 12,
+      "test": "Keyboard Tab reaches controls",
+      "status": "PASS",
+      "detail": "15 focusable elements in 15 presses"
+    },
+    {
+      "phase": 12,
+      "test": "Keyboard focus is visible",
+      "status": "PASS",
+      "detail": "15/15 showed an outline or shadow"
+    },
+    {
+      "phase": 12,
+      "test": "Console errors across test run",
+      "status": "PASS",
+      "detail": "2 total, 0 unexpected (401 on bad login and 423 during the quiz are expected)"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized) @ http://127.0.0.1:3000/login",
+    "Failed to load resource: the server responded with a status of 423 (Locked) @ http://127.0.0.1:3000/quiz/ai-fundamentals"
+  ]
+}

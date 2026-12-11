@@ -1,7 +1,8 @@
 import { LESSON_COUNT, QUIZ_PASS_MARK, ALL_LESSONS } from "./content";
 import type { Language, TrackProgress } from "./types";
+import { hasVerifiedCompletion } from "./watch";
 
-export const WATCH_THRESHOLD = 90;
+export { WATCH_THRESHOLD } from "./watch";
 export const LESSON_WEIGHT = 80;
 
 export function emptyTrack(userId: string, courseId: string, language: Language): TrackProgress {
@@ -19,7 +20,7 @@ export function emptyTrack(userId: string, courseId: string, language: Language)
 
 export function completedLessonCount(track?: TrackProgress | null): number {
   if (!track) return 0;
-  return ALL_LESSONS.filter((l) => track.lessons[l.id]?.completed).length;
+  return ALL_LESSONS.filter((l) => hasVerifiedCompletion(track.lessons[l.id])).length;
 }
 
 /** Progress for one language track: 80% for lessons, 20% for a passed quiz. */
@@ -37,7 +38,11 @@ export function isTrackComplete(track?: TrackProgress | null): boolean {
 }
 
 export function isEligibleForCertificate(track?: TrackProgress | null): boolean {
-  return isTrackComplete(track) && computeProgress(track) === 100;
+  if (!track || !track.quizPassed) return false;
+  // Eligibility is recomputed from verified completion records, never from a
+  // client-supplied flag or a pending request alone.
+  const verified = ALL_LESSONS.every((lesson) => hasVerifiedCompletion(track.lessons[lesson.id]));
+  return verified && computeProgress(track) === 100;
 }
 
 export function scoreQuiz(

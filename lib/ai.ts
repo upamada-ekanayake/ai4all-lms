@@ -4,7 +4,7 @@ import type { Language } from "./types";
 
 export type AiMode = "live" | "demo";
 
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
 
 export function aiConfigured() {
   return Boolean(process.env.GEMINI_API_KEY);

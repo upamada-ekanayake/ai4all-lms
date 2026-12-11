@@ -1,5 +1,5 @@
 import { AlertTriangle, ClipboardCheck, TrendingUp } from "lucide-react";
-import { Badge, Card, Stat, StatusPill } from "@/components/ui";
+import { Badge, Card, Stat } from "@/components/ui";
 import { getDb } from "@/lib/db";
 import { requireUser, formatDate } from "@/lib/server";
 import { instructorStudentsWithProgress } from "@/lib/instructor";
@@ -61,7 +61,7 @@ export default async function InstructorAssessmentsPage() {
                     <td className="px-5 py-3 font-medium text-ink">{student?.name ?? "—"}</td>
                     <td className="px-5 py-3 text-ink-muted">{languageName(a.language)}</td>
                     <td className="px-5 py-3 font-semibold text-ink">{a.score}%</td>
-                    <td className="px-5 py-3"><StatusPill status={a.passed ? "approved" : "rejected"} /></td>
+                    <td className="px-5 py-3"><Badge tone={a.passed ? "success" : "danger"}>{a.passed ? "Passed" : "Failed"}</Badge></td>
                     <td className="px-5 py-3">
                       {a.warnings > 0 ? <span className="text-amber-600">{a.warnings}</span> : <span className="text-ink-faint">None</span>}
                     </td>

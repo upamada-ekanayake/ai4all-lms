@@ -76,7 +76,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     if (!attempt || !attempt.active) return NextResponse.json({ warnings: attempt?.warnings ?? 0, active: false });
     const warnings = updateDb((db) => {
       const a = db.attempts.find((x) => x.id === attempt.id)!;
+      const now = Date.now();
+      const last = a.lastWarningAt ? Date.parse(a.lastWarningAt) : NaN;
+      // Duplicate visibility events (and double listeners) must not inflate the count.
+      if (Number.isFinite(last) && now - last < 4000) return a.warnings;
       a.warnings += 1;
+      a.lastWarningAt = new Date(now).toISOString();
       return a.warnings;
     });
     return NextResponse.json({ warnings, active: true });

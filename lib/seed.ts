@@ -41,11 +41,16 @@ function makeTrack(
   const spread = [...userId].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 16;
   ALL_LESSONS.forEach((lesson, index) => {
     if (index < completed) {
-      lessons[lesson.id] = { watched: 100, completed: true, completedAt: daysAgo(2 + (completed - index - 1) * 6 + spread) };
+      lessons[lesson.id] = {
+        watched: 100,
+        completed: true,
+        completedAt: daysAgo(2 + (completed - index - 1) * 6 + spread),
+        coverage: [[0, 100]],
+      };
     }
   });
   const next = ALL_LESSONS[completed];
-  if (next) lessons[next.id] = { watched: 42, completed: false };
+  if (next) lessons[next.id] = { watched: 42, completed: false, coverage: [[0, 42]] };
   return {
     userId,
     courseId: CANONICAL_COURSE_ID,

@@ -72,7 +72,7 @@ try {
   await page.goto(`${BASE}/assistant?lesson=m1l1`, { waitUntil: "load" });
   const suggestion = page.getByRole("button", { name: "Give me a simple example" });
   await suggestion.click();
-  await page.waitForSelector("text=Demonstration answer", { timeout: 15000 });
+  await page.waitForSelector('button[aria-label="Clear conversation"]', { timeout: 20000 });
   await page.waitForTimeout(900);
   await shot("08-ai-assistant");
 
@@ -123,6 +123,7 @@ try {
   await shot("16-admin-pending-request");
 
   await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByRole("button", { name: "Approve and issue certificate" }).click();
   await page.waitForSelector("text=Certificate approved and issued", { timeout: 10000 });
   await page.waitForTimeout(700);
   await shot("17-admin-approved");

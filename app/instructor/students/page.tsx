@@ -21,7 +21,7 @@ export default async function InstructorStudentsPage() {
     batch: d.batch.split("·")[1]?.trim() ?? "No batch",
     language: languageName(activeLanguage(db, d.student.id, d.student.language)),
     progress: d.progress,
-    lessonsDone: Math.round((d.progress / 100) * 6),
+    lessonsDone: d.lessonsDone,
     quizScore: d.quizScore,
     quizPassed: d.quizPassed,
     warnings: d.warnings,

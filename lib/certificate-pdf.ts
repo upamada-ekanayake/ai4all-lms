@@ -1,4 +1,4 @@
-import { PDFDocument, PDFFont, StandardFonts, degrees, rgb } from "pdf-lib";
+import { PDFDocument, PDFFont, PDFName, PDFString, StandardFonts, degrees, rgb } from "pdf-lib";
 import QRCode from "qrcode";
 import type { Certificate } from "./types";
 import { languageName } from "./content";
@@ -139,20 +139,28 @@ export async function buildCertificatePdf(certificate: Certificate, verifyUrl: s
   page.drawText("Public record", { x: panelX + 118, y: 242, size: 6.8, font: bold, color: MUTED });
   page.drawText("Demonstration only", { x: panelX + 118, y: 231, size: 7.5, font: regular, color: INK });
 
-  // Verification URL, wrapped to two short lines
-  const urlText = verifyUrl.replace(/^https?:\/\//, "");
-  const urlSize = 6.4;
-  let remaining = urlText;
+  // Full verification URL, including the scheme. The whole block is a PDF link.
+  const urlSize = 6.2;
+  let remaining = verifyUrl;
   const urlLines: string[] = [];
   while (remaining && urlLines.length < 2) {
     let cut = remaining.length;
-    while (cut > 4 && regular.widthOfTextAtSize(remaining.slice(0, cut), urlSize) > 172) cut -= 1;
+    while (cut > 4 && regular.widthOfTextAtSize(remaining.slice(0, cut), urlSize) > 176) cut -= 1;
     urlLines.push(remaining.slice(0, cut));
     remaining = remaining.slice(cut);
   }
   urlLines.forEach((line, i) => {
-    page.drawText(line, { x: panelX + 16, y: 208 - i * 9, size: urlSize, font: regular, color: MUTED });
+    page.drawText(line, { x: panelX + 16, y: 207 - i * 9, size: urlSize, font: regular, color: MUTED });
   });
+
+  const link = pdf.context.obj({
+    Type: "Annot",
+    Subtype: "Link",
+    Rect: [panelX + 14, 193, panelX + 194, 218],
+    Border: [0, 0, 0],
+    A: { Type: "Action", S: "URI", URI: PDFString.of(verifyUrl) },
+  });
+  page.node.set(PDFName.of("Annots"), pdf.context.obj([link]));
 
   // Signatures
   page.drawLine({ start: { x: 54, y: 136 }, end: { x: 214, y: 136 }, thickness: 0.7, color: FAINT });
