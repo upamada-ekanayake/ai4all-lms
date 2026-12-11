@@ -38,7 +38,7 @@ export default async function AdminOverviewPage() {
         <div>
           <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-navy-950">Platform overview</h2>
           <p className="mt-1 text-[13px] text-ink-subtle">
-            Synthetic demonstration data · last refreshed {formatDate(new Date().toISOString(), true)}
+            Demonstration data · updated {formatDate(new Date().toISOString(), true)}
           </p>
         </div>
         <div className="flex gap-2">
@@ -68,9 +68,12 @@ export default async function AdminOverviewPage() {
             <Badge tone="navy">Last 8 weeks</Badge>
           </div>
           <ActivityChart data={weekly} />
-          <div className="mt-2 flex gap-4 text-[10.5px] text-ink-subtle">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-navy-700" /> Lessons</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-teal-500" /> Assessments</span>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-ink-subtle">
+            <div className="flex gap-4">
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-navy-700" /> Lessons</span>
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-teal-500" /> Assessments</span>
+            </div>
+            <span className="text-ink-faint">Seeded weekly history</span>
           </div>
         </Card>
 
@@ -137,8 +140,48 @@ export default async function AdminOverviewPage() {
         </Card>
 
         <Card className="p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-[14px] font-semibold text-navy-900">Certificate status</h3>
+            <Link href="/admin/certificates" className="text-[11px] font-medium text-navy-700 hover:underline">View all</Link>
+          </div>
+          {(() => {
+            const approved = db.requests.filter((r) => r.status === "approved").length;
+            const rejected = db.requests.filter((r) => r.status === "rejected").length;
+            const total = Math.max(1, approved + rejected + pending.length);
+            return (
+              <div>
+                <div className="flex h-2 overflow-hidden rounded-full bg-[#eef1f6]">
+                  <div className="bg-emerald-500" style={{ width: `${(approved / total) * 100}%` }} />
+                  <div className="bg-amber-400" style={{ width: `${(pending.length / total) * 100}%` }} />
+                  <div className="bg-red-400" style={{ width: `${(rejected / total) * 100}%` }} />
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {[
+                    { label: "Approved", value: approved, dot: "bg-emerald-500" },
+                    { label: "Pending", value: pending.length, dot: "bg-amber-400" },
+                    { label: "Rejected", value: rejected, dot: "bg-red-400" },
+                  ].map((s) => (
+                    <div key={s.label}>
+                      <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-ink-faint">
+                        <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} /> {s.label}
+                      </p>
+                      <p className="text-[18px] font-semibold text-navy-900">{s.value}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-2 border-t border-line pt-2 text-[10.5px] text-ink-faint">
+                  {stats.issued} PDF certificates issued from {approved + rejected + pending.length} requests.
+                </p>
+              </div>
+            );
+          })()}
+        </Card>
+      </div>
+
+      <div className="grid gap-5">
+        <Card className="p-5">
           <h3 className="mb-3 text-[14px] font-semibold text-navy-900">Recent activity</h3>
-          <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {activity.map((a) => (
               <div key={a.id} className="flex items-start gap-2.5">
                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-navy-50 text-navy-600">

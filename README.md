@@ -11,9 +11,9 @@ This is **not** a production system. All people, records and certificates are sy
 - Next.js 15.5 (App Router) · React 19 · TypeScript · Tailwind CSS 3.4
 - Lucide icons · Recharts
 - Local JSON data store (`data/db.json`) behind `lib/db.ts` (no database server)
-- Google Gemini API via a server route (optional; labelled demo mode without a key)
-- pdf-lib + qrcode for certificates
-- Vitest for logic tests · Playwright for browser capture
+- Google Gemini API via a server route (optional; labelled demo answers without a key)
+- pdf-lib + qrcode for certificates · ffmpeg-built narrated lesson video
+- Vitest for logic tests · Playwright for browser capture and PDF previews
 
 ## Install and start
 
@@ -26,11 +26,11 @@ npm run dev
 
 Open <http://localhost:3000>.
 
-First start seeds `data/db.json` automatically. To start clean, delete `data/db.json`
-or use **Reset demo data** in the sidebar.
+The first start seeds `data/db.json`. To start clean, delete that file or use
+**Presentation tools → Reset demo data**.
 
 Production check: `npm run build && npm start` (port 3000).
-Tests: `npm test`.
+Tests: `npm test` (32 tests). Type check: `npx tsc --noEmit`.
 
 ## Demo accounts
 
@@ -46,40 +46,61 @@ Password for every account: `Demo123!`
 | Instructor | instructor@demo.ai4all.test | Two batches assigned |
 | Administrator | admin@demo.ai4all.test | Full portal |
 
-The login page also has one-click “Continue as Student / Instructor / Administrator”
-buttons, and the header has a **Switch demo** menu.
+The login page has one-click **Student / Instructor / Administrator** buttons. The
+**Presentation tools** button at the bottom right switches accounts, prepares
+scenarios and resets the data.
 
 ## Gemini configuration
 
 1. Copy `.env.example` to `.env.local`.
 2. Set `GEMINI_API_KEY=...` (optionally `GEMINI_MODEL`, default `gemini-2.5-flash`).
-3. Restart `npm run dev`.
+3. Restart the app.
 
 Without a key, the assistant uses a labelled demonstration answer library. The panel
-always shows **Live Gemini** or **Demo mode**. The key is read only on the server and is
-never sent to the browser.
+always shows **Live Gemini** or **Demo answers**. The key is read only on the server and
+is never sent to the browser. Live failure modes (invalid key, quota, timeout, missing
+model, network) return a readable error with a retry control; they do not silently fake
+a live answer.
 
-## Demo reset
+`GET /api/ai` reports the active mode and model name. A successful live request has
+**not** been verified in this delivery because no valid key was available.
 
-Use **Reset demo data** at the bottom of the sidebar, or **System settings → Reset
-demonstration data**. A confirmation is required. The action re-seeds `data/db.json`
-and does not touch project files.
+## Lesson video
+
+`public/media/ai4all-explainer.mp4` is a 72-second, five-slide narrated introduction to
+the course. It was built locally from original HTML slides, Windows speech synthesis and
+ffmpeg; see `scripts/build-video.mjs`. Progress requires 90% playback coverage, and the
+position resumes per lesson and language. The previous manual "mark complete" shortcut
+now lives in **Presentation tools → Prepared scenarios**.
+
+## Demo reset and scenarios
+
+Open **Presentation tools** (bottom right):
+
+- **Prepared scenarios** — mid-course, ready for a certificate, pending request, approved certificate.
+- **Demo accounts** — switch role or certificate stage.
+- **Reset demo data** — restores the seeded store after a confirmation.
+
+Scenarios write synthetic progress and certificates to the local store. They are
+presentation shortcuts, not production controls.
 
 ## Documentation
 
 - `DESIGN.md` — design system
 - `PROTOTYPE_PLAN.md` — scope and acceptance criteria
-- `DEMO_GUIDE.md` — presentation script
+- `DEMO_GUIDE.md` — 5–8 minute presentation script
 - `FEATURE_STATUS.md` — what is verified, simplified, simulated or deferred
 - `TEST_REPORT.md` — actual checks and results
 - `LIMITATIONS.md` — prototype boundaries
-- `TASKS.md` — build log and next steps
+- `TASKS.md` — build and refinement log
 - `knowledge.md` — implementation notes for the next developer
 - `AGENTS.md` — agent setup and conventions
+- `evidence/screenshots/final/` — final screenshots and a rendered certificate
 
 ## Certificate verification
 
 Open `/verify` or `/verify/AI4ALL-2026-0142`. QR codes inside the PDF point to
 `APP_BASE_URL/verify/<id>`; without that variable the app uses the request host.
 A phone can scan the code only when the app is reachable on the machine's network
-address (for example `http://192.168.x.x:3000`).
+address (for example `http://192.168.x.x:3000`). The QR payload is verified by a unit
+test; scanning from a physical phone was not tested.

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Clock, GraduationCap, Languages, Layers, Sparkles } from "lucide-react";
-import { Badge, Card, DemoTag, LinkButton, Progress } from "@/components/ui";
+import { Badge, Card, LinkButton, Progress } from "@/components/ui";
 import { CourseArt } from "@/components/course-art";
 import { getDb } from "@/lib/db";
 import { requireUser } from "@/lib/server";
@@ -22,8 +22,7 @@ export default async function CatalogPage() {
           <Badge tone="teal">{COURSES.length} courses</Badge>
         </div>
         <p className="mt-1 max-w-[680px] text-[13px] leading-6 text-ink-subtle">
-          Two catalog entries open the same Ai4All demonstration course. Both share one learning record so progress,
-          quiz results and certificates stay consistent.
+          Two entry points into one six-lesson sample course. They share progress, quiz results and certificates.
         </p>
       </div>
 
@@ -34,7 +33,6 @@ export default async function CatalogPage() {
               <CourseArt accent={course.accent} />
               <div className="absolute left-4 top-4 flex gap-2">
                 <Badge tone="neutral" className="bg-white/95 text-navy-800">{course.difficulty}</Badge>
-                <DemoTag />
               </div>
             </div>
             <div className="p-5">
@@ -62,7 +60,7 @@ export default async function CatalogPage() {
                 </div>
               )}
               <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5">
-                <span className="text-[10.5px] text-ink-faint">Shared course: AI Fundamentals</span>
+                <span className="text-[10.5px] text-ink-faint">{summary.progress > 0 ? "Your progress is saved" : "Sample course"}</span>
                 <LinkButton href={`/learn/${course.canonicalId}`} size="sm">
                   {summary.progress > 0 ? "Continue learning" : "View course"} <ArrowRight className="h-3.5 w-3.5" />
                 </LinkButton>

@@ -12,23 +12,21 @@ import {
   ChevronDown,
   ClipboardCheck,
   Compass,
-  FlaskConical,
   LayoutDashboard,
   Layers,
   LifeBuoy,
   LogOut,
   Menu,
-  RotateCcw,
   Settings,
   Sparkles,
   User,
   Users,
   X,
 } from "lucide-react";
-import { Avatar, Badge, Button, Logo } from "./ui";
+import { Avatar, Badge, Logo } from "./ui";
+import { DemoTools } from "./demo-tools";
 import { cn } from "@/lib/cn";
 import type { Notification, Role } from "@/lib/types";
-import { useToast } from "./toast";
 
 type NavItem = { href: string; label: string; icon: React.ReactNode };
 
@@ -95,11 +93,9 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const toast = useToast();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [bell, setBell] = useState(false);
-  const [switcher, setSwitcher] = useState(false);
   const [unread, setUnread] = useState(notifications.filter((n) => !n.read).length);
   const [items, setItems] = useState(notifications);
 
@@ -110,39 +106,12 @@ export function AppShell({
     setOpen(false);
     setMenu(false);
     setBell(false);
-    setSwitcher(false);
   }, [pathname]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
-  }
-
-  async function switchDemo(userId: string) {
-    const res = await fetch("/api/auth/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      router.push(data.role === "admin" ? "/admin" : data.role === "instructor" ? "/instructor" : "/dashboard");
-      router.refresh();
-    } else {
-      toast(data.error ?? "Could not switch account", "error");
-    }
-  }
-
-  async function resetDemo() {
-    if (!window.confirm("Reset all demonstration data? This restores the seeded students, courses and certificates.")) return;
-    const res = await fetch("/api/demo/reset", { method: "POST" });
-    if (res.ok) {
-      toast("Demonstration data restored to the seeded state");
-      router.refresh();
-    } else {
-      toast("Reset failed", "error");
-    }
   }
 
   async function markAllRead() {
@@ -182,26 +151,13 @@ export function AppShell({
         })}
       </nav>
       <div className="border-t border-white/10 p-3">
-        <div className="mb-2 flex items-center gap-2 rounded-lg bg-white/[0.06] px-2.5 py-2">
-          <FlaskConical className="h-3.5 w-3.5 shrink-0 text-teal-300" />
-          <p className="text-[11px] leading-tight text-white/60">
-            Interactive prototype
-            <br />
-            <span className="text-white/40">Demonstration data only</span>
-          </p>
-        </div>
         <button
           onClick={logout}
           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium text-white/55 hover:bg-white/[0.06] hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" /> Log out
         </button>
-        <button
-          onClick={resetDemo}
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium text-white/55 hover:bg-white/[0.06] hover:text-white"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> Reset demo data
-        </button>
+        <p className="mt-1 px-3 text-[10px] leading-4 text-white/25">Local demonstration build</p>
       </div>
     </div>
   );
@@ -239,47 +195,9 @@ export function AppShell({
             <h1 className="truncate text-[15px] font-semibold text-navy-900">{title}</h1>
           </div>
 
-          <Badge tone="warning" className="hidden sm:inline-flex">
-            Prototype
-          </Badge>
-
-          <div className="relative">
-            <Button variant="secondary" size="sm" onClick={() => setSwitcher((v) => !v)} className="hidden md:inline-flex">
-              <FlaskConical className="h-3.5 w-3.5" /> Switch demo
-              <ChevronDown className="h-3.5 w-3.5 text-ink-faint" />
-            </Button>
-            {switcher && (
-              <div className="absolute right-0 mt-2 w-72 animate-fade-up overflow-hidden rounded-xl border border-line bg-white shadow-lift">
-                <p className="border-b border-line px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
-                  Demonstration accounts
-                </p>
-                <div className="max-h-[360px] overflow-y-auto p-1.5">
-                  {[
-                    ["u-student", "New student", "Amara Silva"],
-                    ["u-learner", "Student learning", "Dinuka Jayasuriya"],
-                    ["u-eligible", "Eligible for certificate", "Nethmi Rajapaksa"],
-                    ["u-pending", "Pending certificate", "Kavindu Fernando"],
-                    ["u-approved", "Approved certificate", "Ishara Weerasinghe"],
-                    ["u-instructor", "Instructor", "Dr. Nadeesha Perera"],
-                    ["u-admin", "Administrator", "Rohan Wickramasinghe"],
-                  ].map(([id, label, name]) => (
-                    <button
-                      key={id}
-                      onClick={() => switchDemo(id)}
-                      className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-navy-50"
-                    >
-                      <Avatar name={name} size="sm" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-medium text-ink">{name}</span>
-                        <span className="block truncate text-[11px] text-ink-subtle">{label}</span>
-                      </span>
-                      {user.id === id && <span className="text-[10px] font-semibold text-teal-600">CURRENT</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <span className="hidden items-center gap-1.5 text-[10.5px] font-medium text-ink-faint sm:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> Prototype
+          </span>
 
           <div className="relative">
             <button
@@ -366,6 +284,7 @@ export function AppShell({
 
         <main className="mx-auto max-w-[1440px] px-4 py-6 md:px-8 md:py-8">{children}</main>
       </div>
+      <DemoTools user={{ id: user.id, name: user.name, role: user.role }} />
     </div>
   );
 }

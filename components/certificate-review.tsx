@@ -108,7 +108,7 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
   }
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
       <Card className="overflow-hidden p-0">
         <div className="border-b border-line p-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -155,14 +155,15 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-[12px]">
+          <table className="w-full min-w-[680px] text-left text-[12px]">
             <thead className="table-head">
               <tr>
-                <th className="px-4 py-2.5">Student</th>
-                <th className="px-4 py-2.5">Course / language</th>
-                <th className="px-4 py-2.5">Progress</th>
-                <th className="px-4 py-2.5">Requested</th>
-                <th className="px-4 py-2.5">Status</th>
+                <th className="px-3 py-2.5">Student</th>
+                <th className="px-3 py-2.5">Course / language</th>
+                <th className="px-3 py-2.5">Course completion</th>
+                <th className="px-3 py-2.5">Assessment</th>
+                <th className="px-3 py-2.5">Requested</th>
+                <th className="px-3 py-2.5">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -177,27 +178,33 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
                   }}
                   className={cn("cursor-pointer hover:bg-[#fbfcfe]", selected?.id === r.id && "bg-navy-50/60")}
                 >
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <p className="font-medium text-ink">{r.studentName}</p>
-                    <p className="text-[10.5px] text-ink-faint">{r.studentEmail}</p>
+                    <p className="truncate text-[10.5px] text-ink-faint">{r.studentEmail}</p>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <p className="text-ink-muted">{r.courseTitle}</p>
                     <p className="text-[10.5px] text-ink-faint">{r.languageName}</p>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="w-24">
+                  <td className="px-3 py-3">
+                    <div className="w-20">
                       <Progress value={r.progress} tone={r.progress >= 100 ? "success" : "navy"} />
-                      <p className="mt-1 text-[10px] text-ink-faint">{r.lessonsDone}/{r.lessonTotal} lessons · {r.quizScore}%</p>
+                      <p className="mt-1 whitespace-nowrap text-[10px] text-ink-faint">{r.progress}% · {r.lessonsDone}/{r.lessonTotal}</p>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-ink-muted">{formatDate(r.requestedAt)}</td>
-                  <td className="px-4 py-3"><StatusPill status={r.status} /></td>
+                  <td className="px-3 py-3">
+                    <p className="font-medium tabular-nums text-ink">{r.quizScore}%</p>
+                    <p className={cn("text-[10px]", r.quizScore >= 60 ? "text-emerald-700" : "text-red-600")}>
+                      {r.quizScore >= 60 ? "Passed" : "Below pass mark"}
+                    </p>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-ink-muted">{formatDate(r.requestedAt)}</td>
+                  <td className="px-3 py-3"><StatusPill status={r.status} /></td>
                 </tr>
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-[12px] text-ink-subtle">
+                  <td colSpan={6} className="px-4 py-10 text-center text-[12px] text-ink-subtle">
                     No requests match this filter. Pending requests appear here as soon as a student requests a certificate.
                   </td>
                 </tr>
@@ -340,8 +347,8 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
             <Clock className="h-3.5 w-3.5 text-amber-500" /> Workflow note
           </p>
           <p className="mt-1 text-[10.5px] leading-5 text-ink-subtle">
-            Decisions write to the shared demo store. Switch to the student account or refresh the browser to confirm
-            the status is persistent.
+            Decisions are saved immediately. Switch to the student account or refresh the page to confirm the new
+            status.
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge tone="warning">{counts.pending} pending</Badge>
@@ -357,7 +364,7 @@ export function CertificateReview({ rows }: { rows: ReviewRow[] }) {
 export function ReviewLegend() {
   return (
     <p className="flex items-center gap-1.5 text-[10.5px] text-ink-faint">
-      <CheckCircle2 className="h-3 w-3 text-teal-600" /> Approval is a real state change, not a visual toggle.
+      <CheckCircle2 className="h-3 w-3 text-teal-600" /> Course completion and assessment score are shown separately.
     </p>
   );
 }

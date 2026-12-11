@@ -25,6 +25,7 @@ import {
 import { Badge, Button, Card, LinkButton } from "./ui";
 import { Progress } from "./progress";
 import { cn } from "@/lib/cn";
+import { quizStrings } from "@/lib/ui-strings";
 import type { Language } from "@/lib/types";
 
 interface Question {
@@ -88,6 +89,7 @@ export function QuizRunner({
   lastWarnings: number;
 }) {
   const router = useRouter();
+  const t = quizStrings(language);
   const [view, setView] = useState<"intro" | "quiz" | "result">(initialAttempt ? "quiz" : "intro");
   const [attempt, setAttempt] = useState<AttemptState | null>(initialAttempt);
   const [answers, setAnswers] = useState<Record<string, number>>(initialAttempt?.answers ?? {});
@@ -221,18 +223,15 @@ export function QuizRunner({
     return (
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card className="p-6 md:p-8">
-          <Badge tone="navy">Module assessment</Badge>
-          <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.03em] text-navy-950">{courseTitle} assessment</h1>
-          <p className="mt-2 text-[13.5px] leading-6 text-ink-muted">
-            Five multiple-choice questions on the ideas covered in this course. The pass mark is {passMark}%.
-            Read each question carefully, then submit before the timer ends.
-          </p>
+          <Badge tone="navy">{t.badge}</Badge>
+          <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.03em] text-navy-950">{t.title(courseTitle)}</h1>
+          <p className="mt-2 text-[13.5px] leading-6 text-ink-muted">{t.intro(passMark)}</p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {[
-              [ClipboardCheck, `${questions.length} questions`, "One correct answer each"],
-              [Clock, `${Math.round(timeLimit / 60)} minute timer`, "Starts when you begin"],
-              [Award, `${passMark}% to pass`, `Best score: ${bestScore !== null ? `${bestScore}%` : "none yet"}`],
+              [ClipboardCheck, `${questions.length} ${t.questions}`, t.oneAnswer],
+              [Clock, t.timer(Math.round(timeLimit / 60)), t.timerHint],
+              [Award, t.passMark(passMark), t.bestScore(bestScore !== null ? `${bestScore}%` : "—")],
             ].map(([Icon, title, sub]) => (
               <div key={String(title)} className="rounded-lg border border-line bg-[#fbfcfe] p-3">
                 <Icon className="h-4 w-4 text-navy-600" />
@@ -244,40 +243,38 @@ export function QuizRunner({
 
           <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
             <p className="flex items-center gap-1.5 text-[12px] font-semibold text-amber-900">
-              <Lock className="h-3.5 w-3.5" /> AI assistance is unavailable during the assessment
+              <Lock className="h-3.5 w-3.5" /> {t.aiTitle}
             </p>
-            <p className="mt-1 text-[11.5px] leading-5 text-amber-800/80">
-              The AI assistant and the server endpoint close while an attempt is active. Access returns after you submit.
-            </p>
+            <p className="mt-1 text-[11.5px] leading-5 text-amber-800/80">{t.aiBody}</p>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Button onClick={start} disabled={starting} size="lg">
               {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-              {starting ? "Starting…" : quizPassed ? "Retake assessment" : "Start assessment"}
+              {starting ? t.starting : quizPassed ? t.retake : t.start}
             </Button>
             <Link href={lessonBackHref} className="text-[12.5px] text-ink-subtle hover:text-navy-800">
-              Return to the lesson
+              {t.returnLesson}
             </Link>
           </div>
         </Card>
 
         <div className="space-y-4">
           <Card className="p-5">
-            <p className="text-[12px] font-semibold text-navy-900">Assessment integrity</p>
+            <p className="text-[12px] font-semibold text-navy-900">{t.integrity}</p>
             <ul className="mt-2.5 space-y-2 text-[11.5px] leading-5 text-ink-muted">
-              <li className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-navy-400" /> Tab switches are recorded and shown to staff.</li>
-              <li className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-navy-400" /> Warnings do not end the attempt automatically.</li>
-              <li className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-navy-400" /> This prototype does not lock your browser or block other tools.</li>
+              {t.integrityPoints.map((point) => (
+                <li key={point} className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-navy-400" /> {point}</li>
+              ))}
             </ul>
           </Card>
           <Card className="p-5">
-            <p className="text-[12px] font-semibold text-navy-900">Your record</p>
+            <p className="text-[12px] font-semibold text-navy-900">{t.record}</p>
             <div className="mt-2 space-y-1.5 text-[11.5px] text-ink-muted">
-              <div className="flex justify-between"><span>Previous attempts</span><span className="font-medium">{previousAttempts}</span></div>
-              <div className="flex justify-between"><span>Best score</span><span className="font-medium">{bestScore !== null ? `${bestScore}%` : "—"}</span></div>
-              <div className="flex justify-between"><span>Warnings last attempt</span><span className="font-medium">{lastWarnings}</span></div>
-              <div className="flex justify-between"><span>Status</span><span className={quizPassed ? "font-medium text-emerald-700" : "font-medium text-amber-700"}>{quizPassed ? "Passed" : "Not passed"}</span></div>
+              <div className="flex justify-between"><span>{t.previousAttempts}</span><span className="font-medium">{previousAttempts}</span></div>
+              <div className="flex justify-between"><span>{t.best}</span><span className="font-medium">{bestScore !== null ? `${bestScore}%` : "—"}</span></div>
+              <div className="flex justify-between"><span>{t.warningsLast}</span><span className="font-medium">{lastWarnings}</span></div>
+              <div className="flex justify-between"><span>{t.status}</span><span className={quizPassed ? "font-medium text-emerald-700" : "font-medium text-amber-700"}>{quizPassed ? t.passed : t.notPassed}</span></div>
             </div>
           </Card>
         </div>
@@ -291,13 +288,9 @@ export function QuizRunner({
         <Card className="p-6 md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <Badge tone={result.passed ? "success" : "danger"}>{result.passed ? "Assessment passed" : "Not passed"}</Badge>
-              <h1 className="mt-2.5 text-[26px] font-semibold tracking-[-0.03em] text-navy-950">
-                You scored {result.score}%
-              </h1>
-              <p className="mt-1 text-[13px] text-ink-muted">
-                {result.correct} of {result.total} answers correct. Pass mark: {result.passMark}%.
-              </p>
+              <Badge tone={result.passed ? "success" : "danger"}>{result.passed ? t.passedBadge : t.failedBadge}</Badge>
+              <h1 className="mt-2.5 text-[26px] font-semibold tracking-[-0.03em] text-navy-950">{t.resultTitle(result.score)}</h1>
+              <p className="mt-1 text-[13px] text-ink-muted">{t.resultBody(result.correct, result.total, result.passMark)}</p>
             </div>
             <div className="relative flex h-24 w-24 items-center justify-center">
               <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
@@ -316,16 +309,12 @@ export function QuizRunner({
           <div className={cn("mt-5 rounded-lg border p-4", result.passed ? "border-emerald-200 bg-emerald-50" : "border-red-100 bg-red-50/60")}>
             <p className={cn("flex items-center gap-1.5 text-[12.5px] font-medium", result.passed ? "text-emerald-800" : "text-red-700")}>
               {result.passed ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-              {result.passed
-                ? result.trackComplete
-                  ? "Course requirements are complete. You can request your certificate."
-                  : "Quiz passed. Finish the remaining lessons to reach 100%."
-                : "You can retry the assessment. Review the explanations below first."}
+              {result.passed ? (result.trackComplete ? t.requirementsComplete : t.quizPassed) : t.retryHint}
             </p>
           </div>
 
           <div className="mt-6 space-y-3">
-            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-navy-900">Answer review</h2>
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-navy-900">{t.review}</h2>
             {result.review.map((r, i) => (
               <div key={r.id} className="rounded-lg border border-line p-3.5">
                 <div className="flex items-start gap-2">
@@ -333,9 +322,9 @@ export function QuizRunner({
                   <div className="min-w-0">
                     <p className="text-[12.5px] font-medium text-navy-900">{i + 1}. {r.question}</p>
                     <p className="mt-1 text-[11.5px] text-ink-muted">
-                      Your answer: <span className={r.correct ? "text-emerald-700" : "text-red-600"}>{r.chosen === null ? "Not answered" : r.options[r.chosen]}</span>
+                      {t.yourAnswer}: <span className={r.correct ? "text-emerald-700" : "text-red-600"}>{r.chosen === null ? t.notAnswered : r.options[r.chosen]}</span>
                     </p>
-                    {!r.correct && <p className="text-[11.5px] text-emerald-700">Correct answer: {r.options[r.correctOption]}</p>}
+                    {!r.correct && <p className="text-[11.5px] text-emerald-700">{t.correctAnswer}: {r.options[r.correctOption]}</p>}
                     <p className="mt-1.5 rounded bg-[#f7f9fc] px-2 py-1.5 text-[11px] leading-5 text-ink-subtle">{r.why}</p>
                   </div>
                 </div>
@@ -345,15 +334,15 @@ export function QuizRunner({
 
           <div className="mt-6 flex flex-wrap gap-2">
             <Button onClick={start} variant="secondary">
-              <RefreshCw className="h-4 w-4" /> Retry assessment
+              <RefreshCw className="h-4 w-4" /> {t.retake}
             </Button>
             {result.passed && result.trackComplete && (
               <LinkButton href="/certificates" variant="teal">
-                <Award className="h-4 w-4" /> Request certificate
+                <Award className="h-4 w-4" /> {t.requestCertificate}
               </LinkButton>
             )}
             <LinkButton href={lessonBackHref} variant="outline">
-              <ArrowLeft className="h-4 w-4" /> Back to course
+              <ArrowLeft className="h-4 w-4" /> {t.backToCourse}
             </LinkButton>
           </div>
           <p className="mt-4 text-[11px] text-ink-faint">
@@ -364,24 +353,20 @@ export function QuizRunner({
         <div className="space-y-4">
           <Card className="border-teal-200 bg-teal-50/50 p-5">
             <Sparkles className="h-5 w-5 text-teal-700" />
-            <p className="mt-2 text-[13px] font-semibold text-teal-900">Assistant restored</p>
-            <p className="mt-1 text-[11.5px] leading-5 text-teal-800/80">
-              The AI learning assistant is available again. Ask for an explanation of any answer you missed.
-            </p>
+            <p className="mt-2 text-[13px] font-semibold text-teal-900">{t.assistantRestored}</p>
+            <p className="mt-1 text-[11.5px] leading-5 text-teal-800/80">{t.assistantRestoredBody}</p>
             <LinkButton href={`/assistant?lesson=m3l2`} variant="teal" size="sm" className="mt-3 w-full">
               Open AI assistant
             </LinkButton>
           </Card>
           <Card className="p-5">
-            <p className="text-[12px] font-semibold text-navy-900">Session record</p>
+            <p className="text-[12px] font-semibold text-navy-900">{t.sessionRecord}</p>
             <div className="mt-2 space-y-1.5 text-[11.5px] text-ink-muted">
-              <div className="flex justify-between"><span>Warnings recorded</span><span className="font-medium">{result.warnings}</span></div>
-              <div className="flex justify-between"><span>Questions answered</span><span className="font-medium">{result.review.filter((r) => r.chosen !== null).length}/{result.total}</span></div>
-              <div className="flex justify-between"><span>AI access during quiz</span><span className="font-medium text-red-600">Blocked</span></div>
+              <div className="flex justify-between"><span>{t.warningsRecorded}</span><span className="font-medium">{result.warnings}</span></div>
+              <div className="flex justify-between"><span>{t.answeredLabel}</span><span className="font-medium">{result.review.filter((r) => r.chosen !== null).length}/{result.total}</span></div>
+              <div className="flex justify-between"><span>{t.aiDuring}</span><span className="font-medium text-red-600">{t.blocked}</span></div>
             </div>
-            <p className="mt-3 border-t border-line pt-2 text-[10.5px] leading-4 text-ink-faint">
-              Warnings are informational. They are not used to fail a student automatically.
-            </p>
+            <p className="mt-3 border-t border-line pt-2 text-[10.5px] leading-4 text-ink-faint">{t.informational}</p>
           </Card>
         </div>
       </div>
@@ -405,7 +390,7 @@ export function QuizRunner({
         <Card className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Badge tone="navy">Question {index + 1} of {questions.length}</Badge>
+              <Badge tone="navy">{t.questionOf(index + 1, questions.length)}</Badge>
               <Badge>{q.topic}</Badge>
             </div>
             <span className={cn("flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold tabular-nums", remaining < 60 ? "bg-red-50 text-red-600" : "bg-navy-50 text-navy-700")}>
@@ -443,16 +428,16 @@ export function QuizRunner({
 
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
             <Button variant="secondary" size="sm" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>
-              <ChevronLeft className="h-4 w-4" /> Previous
+              <ChevronLeft className="h-4 w-4" /> {t.previous}
             </Button>
-            <span className="text-[11px] text-ink-faint">{answeredCount} of {questions.length} answered</span>
+            <span className="text-[11px] text-ink-faint">{t.answered(answeredCount, questions.length)}</span>
             {index < questions.length - 1 ? (
               <Button size="sm" onClick={() => setIndex((i) => i + 1)}>
-                Next <ArrowRight className="h-4 w-4" />
+                {t.next} <ArrowRight className="h-4 w-4" />
               </Button>
             ) : (
               <Button size="sm" variant="teal" onClick={() => submit(false)} disabled={submitting}>
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Submit
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {t.submit}
               </Button>
             )}
           </div>
@@ -460,7 +445,7 @@ export function QuizRunner({
 
         <div className="space-y-4">
           <Card className="p-4">
-            <p className="mb-2.5 flex items-center gap-1.5 text-[12px] font-semibold text-navy-900"><ClipboardCheck className="h-3.5 w-3.5" /> Questions</p>
+            <p className="mb-2.5 flex items-center gap-1.5 text-[12px] font-semibold text-navy-900"><ClipboardCheck className="h-3.5 w-3.5" /> {t.questions}</p>
             <div className="grid grid-cols-5 gap-1.5">
               {questions.map((qq, i) => (
                 <button
@@ -477,25 +462,22 @@ export function QuizRunner({
               ))}
             </div>
             <Button variant="teal" size="sm" className="mt-3 w-full" onClick={() => submit(false)} disabled={submitting}>
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Submit assessment
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-3.5 w-3.5" />} {t.submitAssessment}
             </Button>
           </Card>
 
           <Card className="p-4">
-            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-navy-900"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" /> Assessment monitoring</p>
+            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-navy-900"><ShieldAlert className="h-3.5 w-3.5 text-amber-600" /> {t.monitoring}</p>
             <div className="mt-2 flex items-center justify-between rounded-md bg-[#f7f9fc] px-2.5 py-2">
-              <span className="text-[11px] text-ink-subtle">Tab-switch warnings</span>
+              <span className="text-[11px] text-ink-subtle">{t.tabWarnings}</span>
               <span className={cn("text-[13px] font-semibold", warnings > 0 ? "text-amber-600" : "text-ink-muted")}>{warnings}</span>
             </div>
-            <p className="mt-2 text-[10.5px] leading-4 text-ink-faint">
-              Leaving this tab adds a warning. The count is visible to the administrator and instructor. It does not
-              automatically fail the attempt.
-            </p>
+            <p className="mt-2 text-[10.5px] leading-4 text-ink-faint">{t.monitoringBody}</p>
 
             <div className="mt-3 border-t border-line pt-3">
               <div className="flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5 text-amber-600" />
-                <p className="text-[11px] font-medium text-amber-800">AI assistant locked</p>
+                <p className="text-[11px] font-medium text-amber-800">{t.aiLocked}</p>
               </div>
               <button
                 onClick={testAi}
@@ -503,7 +485,7 @@ export function QuizRunner({
                 className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-line bg-white px-2 py-1.5 text-[10.5px] text-ink-muted hover:bg-navy-50"
               >
                 {aiTest.state === "loading" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-                Try to ask the AI assistant
+                {t.tryAsk}
               </button>
               {aiTest.state === "blocked" && (
                 <p className="mt-2 rounded bg-amber-50 px-2 py-1.5 text-[10px] leading-4 text-amber-800">
@@ -521,16 +503,12 @@ export function QuizRunner({
       {confirming && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/50 p-4">
           <Card className="w-full max-w-sm p-5">
-            <h3 className="text-[15px] font-semibold text-navy-900">Submit the assessment?</h3>
-            <p className="mt-1.5 text-[12.5px] leading-5 text-ink-muted">
-              You answered {answeredCount} of {questions.length} questions.
-              {answeredCount < questions.length && " Unanswered questions will be marked incorrect."} You cannot change
-              answers after submission.
-            </p>
+            <h3 className="text-[15px] font-semibold text-navy-900">{t.confirmTitle}</h3>
+            <p className="mt-1.5 text-[12.5px] leading-5 text-ink-muted">{t.confirmBody(answeredCount, questions.length)}</p>
             <div className="mt-4 flex gap-2">
-              <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>Keep working</Button>
+              <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>{t.keepWorking}</Button>
               <Button variant="teal" className="flex-1" onClick={() => submit(true)} disabled={submitting}>
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Submit
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {t.submit}
               </Button>
             </div>
           </Card>

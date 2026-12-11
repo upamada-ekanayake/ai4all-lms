@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Award, BookOpen, Calendar, ClipboardCheck, Download, Mail, ShieldCheck, User } from "lucide-react";
-import { Avatar, Badge, Card, DemoTag, LinkButton, SectionHeading, StatusPill } from "@/components/ui";
+import { Avatar, Badge, Card, LinkButton, SectionHeading, StatusPill } from "@/components/ui";
 import { getDb } from "@/lib/db";
 import { requireUser, formatDate, timeAgo } from "@/lib/server";
 import { ALL_LESSONS, LANGUAGES, languageName } from "@/lib/content";
@@ -21,7 +21,7 @@ export default async function ProfilePage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-navy-950">Profile</h2>
-        <p className="mt-1 text-[13px] text-ink-subtle">Your demonstration learner account and learning history.</p>
+        <p className="mt-1 text-[13px] text-ink-subtle">Your learner account and learning history.</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1.5fr]">
@@ -31,7 +31,6 @@ export default async function ProfilePage() {
             <div>
               <div className="flex items-center gap-1.5">
                 <h3 className="text-[16px] font-semibold text-navy-900">{user.name}</h3>
-                <DemoTag label="Demo" />
               </div>
               <p className="text-[11.5px] text-ink-subtle">Student · {batch?.name.split("·")[1]?.trim() ?? "No batch"}</p>
             </div>
@@ -51,7 +50,7 @@ export default async function ProfilePage() {
 
         <div className="space-y-4">
           <Card className="p-5">
-            <SectionHeading title="Enrolled course" description="Your canonical demonstration course." />
+            <SectionHeading title="Enrolled course" description="Your current six-lesson course." />
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-[#fbfcfe] p-3.5">
               <div>
                 <p className="text-[13px] font-medium text-navy-900">AI Fundamentals</p>

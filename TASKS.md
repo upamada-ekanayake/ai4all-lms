@@ -20,6 +20,22 @@
 - [x] 26 Vitest tests for progress, scoring, eligibility, AI lock, seed consistency, PDF
 - [x] Documentation set
 
+## Refinement pass (11 December 2026)
+- [x] Presentation tools panel with account switching, four scenarios and reset
+- [x] Removed repeated prototype labels from working screens; kept one global indicator
+- [x] Landing branding fixed to “Ai4All Learning Space”; new course illustrations
+- [x] Login account list collapsed; validation and non-working remember control removed
+- [x] Learning interface localised in English, Sinhala and Tamil
+- [x] New 72-second narrated explainer video and poster (`scripts/build-video.mjs`)
+- [x] Manual “mark complete” shortcut moved out of the player into Presentation tools
+- [x] AI panel: Markdown, retry, localized suggestions, live error mapping
+- [x] Assessment instructions localised; confirmation captured; navigator retained
+- [x] Certificate PDF redesigned; rendered to PNG and inspected
+- [x] Admin certificate table separates completion from assessment score
+- [x] Activity chart fixed by spreading seeded completion dates over 42 days
+- [x] 6 new tests (32 total); console check; 35-combination responsive check
+- [x] Final screenshots in `evidence/screenshots/final/`
+
 ## Verified at handover
 - [x] Playwright screenshot capture in `evidence/screenshots/` (23 PNG + 1 real PDF)
 - [x] Responsive viewport checks (375, 768, 1280, 1440, 1920) — 35 combinations, 0 overflow

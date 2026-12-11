@@ -14,7 +14,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { Badge, Button, Card, DemoTag, LinkButton, Logo } from "@/components/ui";
+import { Badge, Card, LinkButton, Logo } from "@/components/ui";
 import { CourseArt } from "@/components/course-art";
 import { COURSES } from "@/lib/content";
 import { getSessionUser } from "@/lib/auth";
@@ -81,13 +81,12 @@ export default async function LandingPage() {
       <section className="relative overflow-hidden border-b border-line bg-[#fafbfd]">
         <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-teal-100/50 blur-3xl" />
         <div className="pointer-events-none absolute -left-32 bottom-0 h-[360px] w-[360px] rounded-full bg-navy-100/40 blur-3xl" />
-        <div className="relative mx-auto grid max-w-[1200px] gap-12 px-5 py-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-24">
+        <div className="relative mx-auto grid max-w-[1200px] gap-12 px-5 py-14 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-20">
           <div className="animate-fade-up">
             <div className="mb-5 flex items-center gap-2">
               <Badge tone="teal">
                 <Sparkles className="h-3 w-3" /> AI-powered learning
               </Badge>
-              <DemoTag label="Prototype" />
             </div>
             <h1 className="max-w-[560px] text-[40px] font-semibold leading-[1.08] tracking-[-0.035em] text-navy-950 sm:text-[52px]">
               Learn AI in the language you think in.
@@ -126,8 +125,10 @@ export default async function LandingPage() {
                   <span className="h-2 w-2 rounded-full bg-[#e4e7ec]" />
                   <span className="h-2 w-2 rounded-full bg-[#e4e7ec]" />
                 </div>
-                <p className="text-[11px] font-medium text-ink-subtle">Akademia learning space</p>
-                <Badge tone="warning">Demo</Badge>
+                <p className="text-[11px] font-medium text-ink-subtle">Ai4All Learning Space</p>
+                <span className="flex items-center gap-1 text-[10px] font-medium text-ink-faint">
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal-500" /> Sample workspace
+                </span>
               </div>
               <div className="grid grid-cols-[1.35fr_1fr]">
                 <div className="border-r border-line p-4">
@@ -178,8 +179,9 @@ export default async function LandingPage() {
                   </div>
                   <div className="mt-auto pt-3">
                     <div className="flex items-center gap-1.5 rounded-md border border-dashed border-teal-200 bg-teal-50 px-2 py-1.5">
-                      <Languages className="h-3 w-3 text-teal-700" />
-                      <span className="font-si text-[10.5px] font-medium leading-none text-teal-800">Answering in සිංහල</span>
+                      <Languages className="h-3 w-3 shrink-0 text-teal-700" />
+                      <span className="text-[10px] text-teal-800">Answering in</span>
+                      <span className="font-si text-[10.5px] font-semibold leading-tight text-teal-900">සිංහල</span>
                     </div>
                   </div>
                 </div>
@@ -217,14 +219,14 @@ export default async function LandingPage() {
               <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-teal-700">Featured courses</p>
               <h2 className="text-[30px] font-semibold tracking-[-0.03em] text-navy-950">Start with a strong foundation</h2>
               <p className="mt-2 max-w-[520px] text-sm text-ink-muted">
-                Both entries open the same Ai4All demonstration course, so every walkthrough shows one consistent
-                learning record.
+                Two entry points into one six-lesson sample course, so progress stays consistent.
               </p>
             </div>
             <LinkButton href="/catalog" variant="secondary">
               View catalog <ArrowRight className="h-4 w-4" />
             </LinkButton>
           </div>
+          <p className="mb-4 text-[11px] text-ink-faint">Both catalog entries open the same sample course; this is a demonstration content set.</p>
           <div className="grid gap-6 md:grid-cols-2">
             {COURSES.map((course) => (
               <Card key={course.id} className="group overflow-hidden p-0 transition-shadow hover:shadow-lift">
@@ -235,11 +237,7 @@ export default async function LandingPage() {
                       {course.difficulty}
                     </Badge>
                   </div>
-                  <div className="absolute bottom-3 right-4">
-                    <span className="rounded-md bg-black/25 px-2 py-1 text-[10px] font-medium text-white backdrop-blur">
-                      Demo content
-                    </span>
-                  </div>
+
                 </div>
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-3">
@@ -493,7 +491,7 @@ export default async function LandingPage() {
                 </p>
               </div>
               <div className="flex gap-3">
-                <LinkButton href="/login" variant="teal" size="lg">Open demo login</LinkButton>
+                <LinkButton href="/login" variant="teal" size="lg">Explore the demo</LinkButton>
                 <LinkButton href="/register" variant="secondary" size="lg" className="border-white/20 bg-white/10 text-white hover:bg-white/15">
                   Create account
                 </LinkButton>
@@ -508,8 +506,8 @@ export default async function LandingPage() {
           <div>
             <Logo />
             <p className="mt-3 max-w-[260px] text-[12.5px] leading-6 text-ink-subtle">
-              A proposed multilingual learning platform for artificial intelligence. This build is an interactive
-              demonstration prototype.
+              A multilingual learning platform for artificial intelligence. This is an interactive demonstration
+              build with synthetic data.
             </p>
             <div className="mt-4 flex gap-2">
               <Badge tone="navy">English</Badge>

@@ -1,75 +1,63 @@
-# Management Demonstration Guide
+# Presentation Guide (5–8 minutes)
 
-Target time: 8–10 minutes. Start the app with `npm run dev` and open
-<http://localhost:3000>. Use 1440px or wider for the main walkthrough.
+The demonstration runs from the production build at <http://localhost:3000>.
+Reset the data first: **Presentation tools → Reset demo data**. Use Chrome at 1440×900
+or a laptop screen; the layout also works at 390px.
 
-## Before the meeting
-1. Open the app and sign in once to confirm it runs.
-2. Click **Reset demo data** (sidebar) so requests and certificates are in the seeded state.
-3. Optional: set `GEMINI_API_KEY` in `.env.local` and restart to show live AI. Without it,
-   the panel clearly shows **Demo mode** — that is expected and acceptable.
+## Before you begin
 
-## Script
+- Start the app: `npm run build && npm start`.
+- Keep the **Presentation tools** panel closed during the story; open it only to switch
+  accounts or prepare a scenario.
+- If no Gemini key is configured, the assistant shows **Demo answers**. Say so once.
+- Certificates are demonstration documents, not accredited qualifications.
 
-### 1. Landing page — 45 s
-Show the value proposition, the two featured courses, the language strip and the
-certificate section. Click **Sign in**.
+## The 7-minute flow
 
-### 2. Login — 20 s
-Point out the three one-click role buttons and the seven demonstration accounts.
-Click **Continue as Student**.
+1. **Landing (40s).** Show the promise: AI in English, Sinhala and Tamil; one course;
+   verifiable certificates. Open **Explore the courses** or scroll to the two cards.
+2. **Student dashboard (40s).** Sign in with the Student button. Point out the actual
+   stored progress, the language tracks and the single **Continue learning** action.
+3. **Learning view (90s).** Open AI Fundamentals. Play the narrated lesson briefly, then
+   switch to Sinhala with the language control. Point out lesson notes, objectives and
+   Previous/Next navigation. Open **Presentation tools → Mid-course learner** if you need
+   a fuller progress view.
+4. **AI assistant (40s).** Ask “Give me a simple example”. Show the lesson-aware answer
+   and the Demo/Live badge. Mention that access closes during an assessment.
+5. **Assessment (60s).** Take the quiz. Show the timer, question navigator, answered
+   states and submission confirmation. During the attempt, use **Try to ask the AI
+   assistant** to show the server returning 423. Submit and show the score and answer
+   explanations.
+6. **Certificate request (30s).** Open **Presentation tools → Certificate awaiting
+   review**. This prepares a complete track and a pending request for the current
+   student.
+7. **Administrator approval (60s).** Switch to the Administrator account. Open
+   Certificates: compare course completion with the assessment score, select the pending
+   row and approve it. Show the certificate ID and the PDF link.
+8. **Student certificate (40s).** Switch back to the student (Presentation tools). Open
+   My Certificates, download the PDF and show the QR panel. Open the verification page.
+9. **Admin overview and instructor (40s).** Show the activity chart, certificate status
+   and batch performance. Switch to the Instructor account for the assigned-cohort view.
+10. **Close (20s).** Reset the data. State the boundaries: synthetic records, demo
+    authentication, no accreditation.
 
-### 3. Student dashboard — 45 s
-Read the progress, lessons, assessment and certificate cards. Note that the numbers
-come from one shared record.
+## If something goes wrong
 
-### 4. Course and languages — 2 min
-Open **Browse Courses** → either card → the same **AI Fundamentals** course opens
-(shared demo course label). In the header, switch **EN → SI → TA**. Show the Sinhala
-and Tamil lesson titles, notes and objectives. Play the 24-second sample video. The
-labelled demo control can mark a lesson complete for time.
+- **AI answers say Demo answers:** no key is configured; this is expected.
+- **A live AI error appears:** it names the cause (key, quota, timeout) and offers retry.
+  Continue with a lesson that already has a demonstration answer.
+- **Wrong data state:** Presentation tools → Reset demo data; sign in again.
+- **A scenario button is greyed out:** switch to a student account first.
+- **Certificate verification:** open `/verify/AI4ALL-2026-0142` directly as a fallback.
 
-### 5. AI assistant — 1 min
-Open the assistant panel or **AI Assistant** in the sidebar. Ask **“Explain this in
-Sinhala”**. Point out the mode badge (`Live Gemini` or `Demo mode`) and the lesson
-context. Say that the assistant receives the lesson notes and language, not a RAG index.
+## Accounts
 
-### 6. Assessment — 1.5 min
-Click **Take quiz** → start. Show the timer. Switch to another tab and return: a warning
-appears and the count rises. Click **Try to ask the AI assistant**: the server answers
-423 and the panel explains the lock. Answer the questions and submit. Show the score,
-pass/fail and answer review, and note that AI access returns.
+Password for all: `Demo123!`
 
-### 7. Certificate request — 1 min
-Use **Switch demo → Eligible for certificate** (Nethmi Rajapaksa). Open **My
-Certificates**, show 100% eligibility and click **Request certificate**. The status
-becomes **Pending** and the request appears in the admin queue.
-
-### 8. Administrator approval — 1.5 min
-**Switch demo → Administrator**. Open **Certificates**. Show the pending count, the
-student's progress and score, then click **Approve**. Point out the new certificate ID,
-the PDF link and the verification link. The toast confirms the state change.
-(Use **Reject** with a reason to demonstrate the rejection path.)
-
-### 9. Student result, PDF and verification — 1 min
-**Switch demo → Pending certificate** (Kavindu) or back to Nethmi. Open **My
-Certificates**, download the PDF, then open **Verify certificate**. The public page shows
-**Valid certificate** with the ID, course, recipient, dates and demonstration label.
-
-### 10. Admin and instructor overview — 1 min
-Return to the administrator account: overview, students, batches, analytics, AI settings.
-Then **Switch demo → Instructor** and show the assigned batches and results.
-
-### 11. Persistence and reset — 30 s
-Refresh the browser, or switch accounts again: the request and certificate remain. End
-with **Reset demo data** to return to the seeded state.
-
-## Quick answers
-- **Why is the AI in demo mode?** No `GEMINI_API_KEY` is configured. The answers are
-  predefined and labelled; the rest of the prototype works normally.
-- **Why is the certificate not accredited?** It is a demonstration artefact with a
-  watermark and synthetic data.
-- **Can a student approve their own certificate?** No. Approval requires the admin role
-  and is enforced on the server.
-- **QR on a phone?** The code uses the app host. Use the machine's network address
-  (`http://192.168.x.x:3000`) and keep both devices on the same network.
+- `student@demo.ai4all.test` — new learner on the English track
+- `learner@demo.ai4all.test` — mid-course
+- `eligible@demo.ai4all.test` — ready to request
+- `pending@demo.ai4all.test` — request awaiting review
+- `approved@demo.ai4all.test` — approved Sinhala certificate
+- `instructor@demo.ai4all.test` — instructor portal
+- `admin@demo.ai4all.test` — administrator portal

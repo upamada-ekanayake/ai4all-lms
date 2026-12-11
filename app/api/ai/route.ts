@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { activeAttempt } from "@/lib/quiz";
-import { aiConfigured, askGemini, buildSystemPrompt, demoReply } from "@/lib/ai";
+import { AiError, aiConfigured, askGemini, buildSystemPrompt, demoReply, friendlyAiError, GEMINI_MODEL } from "@/lib/ai";
 import { COURSE_MODULES, lessonById } from "@/lib/content";
 import type { Language } from "@/lib/types";
 
@@ -10,15 +10,14 @@ export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sign in to use the AI assistant." }, { status: 401 });
   if (user.role !== "student") {
-    return NextResponse.json({ error: "The AI assistant is available to students in this prototype." }, { status: 403 });
+    return NextResponse.json({ error: "The AI assistant is available to students." }, { status: 403 });
   }
 
   const db = getDb();
   if (activeAttempt(db, user.id)) {
     return NextResponse.json(
       {
-        error:
-          "AI assistance is unavailable while an assessment is active. Submit your quiz to restore access.",
+        error: "AI assistance is unavailable while an assessment is active. Submit your quiz to restore access.",
         code: "QUIZ_ACTIVE",
       },
       { status: 423 },
@@ -52,25 +51,34 @@ export async function POST(request: Request) {
     });
   }
 
+  const history = (body.history ?? [])
+    .filter((h) => h.role === "user" || h.role === "model")
+    .slice(-6)
+    .map((h) => ({ role: h.role, text: String(h.text ?? "").slice(0, 1200) }));
+
   try {
-    const system = buildSystemPrompt(copy, language, "AI Fundamentals", module?.title[language] ?? "AI Fundamentals");
-    const history = (body.history ?? []).filter((h) => h.role === "user" || h.role === "model").slice(-6);
+    const system = buildSystemPrompt(replyCopy, requested, "AI Fundamentals", module?.title[requested] ?? "AI Fundamentals");
     const answer = await askGemini(system, history, question);
     return NextResponse.json({ reply: answer.text, mode: answer.mode });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("Gemini request failed:", message.slice(0, 300));
-    return NextResponse.json({
-      reply: demoReply(question, replyCopy, requested),
-      mode: "demo",
-      degraded: true,
-      note: "The live AI service did not answer, so the labelled demonstration answer is shown instead.",
-    });
+    const code = error instanceof AiError ? error.code : "SERVER";
+    console.error("Gemini request failed:", code, error instanceof Error ? error.message.slice(0, 200) : "");
+    return NextResponse.json(
+      {
+        error: friendlyAiError(code, language),
+        code,
+        retryable: code !== "INVALID_KEY" && code !== "MODEL_UNAVAILABLE" && code !== "NO_KEY",
+      },
+      { status: code === "NO_KEY" ? 503 : 502 },
+    );
   }
 }
 
 export async function GET() {
-  return NextResponse.json({ mode: aiConfigured() ? "live" : "demo" });
+  return NextResponse.json({
+    mode: aiConfigured() ? "live" : "demo",
+    model: aiConfigured() ? GEMINI_MODEL : null,
+  });
 }
 
 export const dynamic = "force-dynamic";

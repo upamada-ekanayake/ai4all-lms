@@ -13,7 +13,7 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
-import { Badge, Card, DemoTag, LinkButton, Progress, SectionHeading, Stat } from "@/components/ui";
+import { Badge, Card, LinkButton, Progress, SectionHeading, Stat } from "@/components/ui";
 import { CourseArt } from "@/components/course-art";
 import { getDb } from "@/lib/db";
 import { requireUser } from "@/lib/server";
@@ -77,8 +77,10 @@ export default async function DashboardPage() {
               <div className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/55 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-center px-6">
                 <div className="flex items-center gap-2">
-                  <Badge tone="teal" className="border border-teal-300/30 bg-teal-500/20 text-teal-100 ring-0">In progress</Badge>
-                  <DemoTag />
+                  <span className="rounded-full bg-teal-500/25 px-2.5 py-0.5 text-[10.5px] font-semibold text-teal-50 ring-1 ring-inset ring-teal-300/40">
+                    {summary.progress === 100 ? "Course complete" : "In progress"}
+                  </span>
+                  <span className="text-[10.5px] font-medium text-white/55">{langMeta.label}</span>
                 </div>
                 <h3 className="mt-2 text-[22px] font-semibold tracking-[-0.02em] text-white">AI Fundamentals</h3>
                 <p className="text-[12px] text-white/60">Module {Math.floor(ALL_LESSONS.indexOf(lesson) / 2) + 1} · {copy.title}</p>
@@ -121,7 +123,7 @@ export default async function DashboardPage() {
           <div>
             <SectionHeading
               title="My courses"
-              description="Both catalog entries open the shared Ai4All demonstration course."
+              description="Two catalog entries, one shared six-lesson sample course."
               action={<Link href="/my-courses" className="text-[12.5px] font-medium text-navy-700 hover:underline">View all</Link>}
             />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -133,7 +135,7 @@ export default async function DashboardPage() {
                   <div className="p-4">
                     <div className="flex items-center gap-2">
                       <Badge tone="navy">{course.difficulty}</Badge>
-                      {course.id === "intro-ml" && <DemoTag label="Shared course" />}
+                      {course.id === "intro-ml" && <span className="text-[10px] text-ink-faint">Same course content</span>}
                     </div>
                     <h3 className="mt-2 text-[14px] font-semibold text-navy-900">{course.title}</h3>
                     <div className="mt-2.5">
@@ -141,7 +143,7 @@ export default async function DashboardPage() {
                     </div>
                     <Link
                       href={`/learn/${course.canonicalId}`}
-                      className="mt-3 flex items-center justify-between border-t border-line pt-2.5 text-[12px] font-medium text-navy-700 hover:text-navy-900"
+                      className="mt-3 flex items-center justify-between rounded-lg bg-navy-800 px-3 py-2 text-[12px] font-medium text-white transition hover:bg-navy-700"
                     >
                       {summary.progress === 0 ? "Start course" : "Continue learning"}
                       <ArrowUpRight className="h-3.5 w-3.5" />

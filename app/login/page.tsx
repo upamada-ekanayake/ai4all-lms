@@ -50,8 +50,8 @@ export default async function LoginPage() {
           <div className="mt-10 space-y-3">
             {[
               "Switch between student, instructor and administrator in one click",
-              "Progress, quiz results and certificates are stored in one shared demo store",
-              "No live AI key needed: the assistant falls back to a labelled demo mode",
+              "Lesson progress, assessment results and certificates stay in sync",
+              "A guided walkthrough of the complete learning and approval journey",
             ].map((line) => (
               <div key={line} className="flex items-start gap-3 text-[13px] text-white/70">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />

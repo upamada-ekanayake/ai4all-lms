@@ -58,6 +58,22 @@ The PDF route is owner/staff only; `/verify/[id]` is public and reads the same r
 - The learning header is dark; `LanguageSelect` needs `tone="light"` outside it.
 - Demo data reset keeps the current session valid because user IDs are stable.
 
+## Refinement notes (11 December 2026)
+- Demo controls live in `components/demo-tools.tsx`; scenarios are written by
+  `POST /api/demo/scenario` (`in-progress`, `eligible`, `pending`, `approved`,
+  `reset-progress`). Keep it out of the active quiz surface.
+- UI copy for the learning and assessment surfaces is in `lib/ui-strings.ts`. Add new
+  strings in all three languages; the tests check completeness and uniqueness.
+- Gemini errors are typed with `AiError` in `lib/ai.ts`. The route returns 502 with a
+  `code` for live failures and no longer hides them behind a demo answer.
+- `scripts/build-video.mjs` rebuilds the narrated lesson video (HTML slides → Playwright
+  screenshots → Windows SAPI voice → ffmpeg). `scripts/render-pdf.mjs` renders a real PDF
+  to PNG with pdf.js for inspection.
+- Final evidence comes from `scripts/capture-final.mjs` into
+  `evidence/screenshots/final/`; it resets the store before and after.
+- Seed completion dates are intentionally spread over the term; do not collapse them to
+  "recent" or the activity chart looks empty.
+
 ## If execution stops
 Resume from `TASKS.md`. The data store is disposable; the source is the truth. Re-run
 `npm test` and `npx tsc --noEmit` before continuing UI work.

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Award, BookOpen, CheckCircle2, ClipboardCheck, Languages, PlayCircle } from "lucide-react";
-import { Badge, Card, DemoTag, LinkButton, Progress } from "@/components/ui";
+import { Badge, Card, LinkButton, Progress } from "@/components/ui";
 import { CourseArt } from "@/components/course-art";
 import { getDb } from "@/lib/db";
 import { requireUser, formatDate } from "@/lib/server";
@@ -32,7 +32,6 @@ export default async function MyCoursesPage() {
         <div className="grid md:grid-cols-[280px_1fr]">
           <div className="relative h-[180px] overflow-hidden md:h-full">
             <CourseArt accent="navy" />
-            <span className="absolute left-4 top-4"><DemoTag /></span>
           </div>
           <div className="p-5">
             <div className="flex flex-wrap items-center gap-2">

@@ -1,5 +1,5 @@
 import { Award, Clock, ShieldCheck, XCircle } from "lucide-react";
-import { Badge, Card, Stat } from "@/components/ui";
+import { Stat } from "@/components/ui";
 import { CertificateReview, ReviewLegend, type ReviewRow } from "@/components/certificate-review";
 import { getDb } from "@/lib/db";
 import { requireUser } from "@/lib/server";
@@ -63,7 +63,6 @@ export default async function AdminCertificatesPage() {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-navy-950">Certificate management</h2>
-          <Badge tone="teal">Fully functional workflow</Badge>
         </div>
         <p className="mt-1 text-[13px] text-ink-subtle">
           Review requests, check the student&apos;s progress and assessment result, then approve or reject with a reason.
@@ -84,13 +83,6 @@ export default async function AdminCertificatesPage() {
         </p>
       </div>
 
-      <Card className="p-4">
-        <p className="text-[11.5px] leading-5 text-ink-subtle">
-          <span className="font-medium text-navy-900">Demonstration tip.</span> Use the “pending@demo.ai4all.test” student to
-          show an existing pending request, or “eligible@demo.ai4all.test” to create a fresh one. After approval, return to the
-          student account to download the PDF and open the verification link.
-        </p>
-      </Card>
     </div>
   );
 }

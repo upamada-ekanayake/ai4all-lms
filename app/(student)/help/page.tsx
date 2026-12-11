@@ -70,7 +70,7 @@ export default function HelpPage() {
           <ul className="mt-2 space-y-1.5 text-[11px] leading-5 text-ink-subtle">
             <li>• Use “Switch demo” in the header to move between roles quickly.</li>
             <li>• The pending and approved student accounts are ready for certificate walkthroughs.</li>
-            <li>• Reset the demo data from the sidebar to restore the seeded state.</li>
+            <li>• Use Presentation tools (bottom right) to switch accounts, load a scenario or reset the data.</li>
             <li>• Open the course in Sinhala or Tamil to show multilingual content.</li>
           </ul>
           <div className="mt-3 flex items-center gap-1.5 text-[10px] text-ink-faint">

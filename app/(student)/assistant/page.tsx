@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BookOpen, Bot, Languages, Lock, Sparkles } from "lucide-react";
-import { Badge, Card, DemoTag } from "@/components/ui";
+import { Badge, Card } from "@/components/ui";
 import { AiChat } from "@/components/ai-chat";
 import { getDb } from "@/lib/db";
 import { requireUser } from "@/lib/server";
@@ -31,13 +31,13 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-navy-950">AI learning assistant</h2>
-            <Badge tone={mode === "live" ? "success" : "warning"}>{mode === "live" ? "Live Gemini" : "Demonstration mode"}</Badge>
+            <Badge tone={mode === "live" ? "success" : "warning"}>{mode === "live" ? "Live Gemini" : "Demo answers"}</Badge>
           </div>
           <p className="mt-1 text-[13px] text-ink-subtle">
             Ask about the current lesson. Answers follow your selected language ({langMeta.label}).
           </p>
         </div>
-        <DemoTag label="AI prototype" />
+        
       </div>
 
       {locked && (
@@ -109,7 +109,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
       </div>
 
       <p className="flex items-center gap-1.5 text-[10.5px] text-ink-faint">
-        <Sparkles className="h-3 w-3 text-teal-600" /> The assistant receives the lesson notes, language and a short slice of the conversation. This is not a retrieval system.
+        <Sparkles className="h-3 w-3 text-teal-600" /> Answers use the current lesson notes and your recent questions as context.
       </p>
     </div>
   );

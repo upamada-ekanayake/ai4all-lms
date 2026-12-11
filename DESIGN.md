@@ -60,8 +60,12 @@ Never use teal as a page background. Amber marks demonstration labels.
   hover `#fbfcfe`. No zebra stripes.
 - **Input**: 40px height, 8px radius, focus ring 2px navy-200 plus navy-400 border.
 - **Sidebar**: navy-950, 248px, 13.5px links, teal icon at 50% when active, white/10 fill.
-- **Certificate**: navy canvas, teal hairline ornament rings, uppercase tracking labels,
-  mono ID, demonstration line in white/30.
+- **Certificate**: white A4 landscape with navy frame, two-column detail grid, QR
+  verification panel, signature rules and a pale diagonal demonstration watermark behind
+  the text. Completion date, issue date, score and language are separate fields.
+- **Presentation tools**: floating pill at the bottom right, opening a 380px drawer with
+  prepared scenarios, demo accounts, jump links and reset. Never shown inside an active
+  quiz.
 - **Charts**: Recharts, 1px horizontal grid `#eef1f6`, navy area, teal second series,
   no vertical grid, 10px tick labels.
 
@@ -82,8 +86,10 @@ dropdowns and hover states.
 
 ## 7. Do / Don't
 
-Do: keep one accent, align tables to a consistent grid, show demonstration labels,
-use sentence case, put numbers in tabular figures, keep empty states actionable.
+Do: keep one accent, align tables to a consistent grid, show one discreet global
+prototype indicator, use sentence case, put numbers in tabular figures, keep empty states
+actionable. Demonstration controls belong in the Presentation tools panel, not in the
+learning surface.
 
 Don't: add a second accent, use lorem ipsum, oversize headings beyond 34px in the app,
 round buttons to pills (except badges/tabs), use pure black, use gradients for decoration
@@ -108,4 +114,5 @@ together.
   4px teal icon tile."
 - "Use the navy-950 sidebar, white content, hairline borders, and teal only for the
   active icon and AI actions."
-- "Every page must show its demonstration status when the data is synthetic."
+- "Show one small Prototype marker in the header. Put demo controls in Presentation
+  tools, not on the page."

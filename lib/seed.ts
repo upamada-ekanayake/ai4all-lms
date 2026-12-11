@@ -37,9 +37,11 @@ function makeTrack(
   lastLessonId: string | null = null,
 ): TrackProgress {
   const lessons: TrackProgress["lessons"] = {};
+  // Spread seeded completions across the term so weekly charts show a realistic history.
+  const spread = [...userId].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 16;
   ALL_LESSONS.forEach((lesson, index) => {
     if (index < completed) {
-      lessons[lesson.id] = { watched: 100, completed: true, completedAt: daysAgo(completed - index + 2) };
+      lessons[lesson.id] = { watched: 100, completed: true, completedAt: daysAgo(2 + (completed - index - 1) * 6 + spread) };
     }
   });
   const next = ALL_LESSONS[completed];
@@ -62,13 +64,14 @@ function attempt(
   score: number,
   warnings: number,
   submittedDaysAgo: number,
+  language: Language = "en",
 ): QuizAttempt {
   const correct = Math.round((score / 100) * QUIZ_QUESTIONS.length);
   return {
     id,
     userId,
     courseId: CANONICAL_COURSE_ID,
-    language: "en",
+    language,
     answers: answersWithCorrect(correct),
     score,
     passed: score >= 60,
@@ -232,8 +235,21 @@ export function seedDatabase(): DB {
     attempt("att-learner", "u-learner", 40, 1, 3),
     attempt("att-eligible", "u-eligible", 80, 0, 5),
     attempt("att-pending", "u-pending", 100, 2, 4),
-    attempt("att-approved", "u-approved", 80, 0, 12),
+    attempt("att-approved", "u-approved", 80, 0, 12, "si"),
   ];
+  progress.forEach((track, index) => {
+    if (!track.userId.startsWith("u-s") || !track.quizPassed) return;
+    attempts.push(
+      attempt(
+        `att-${track.userId}-${track.language}`,
+        track.userId,
+        track.bestScore ?? 80,
+        index % 3,
+        3 + ((index * 5) % 46),
+        track.language,
+      ),
+    );
+  });
 
   const requests: CertificateRequest[] = [
     {

@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import { Badge, Card, DemoTag, EmptyState, LinkButton, Progress, SectionHeading, StatusPill } from "@/components/ui";
+import { Badge, Card, EmptyState, LinkButton, Progress, SectionHeading, StatusPill } from "@/components/ui";
 import { CertificatePreview } from "@/components/certificate-card";
 import { CertificateRequestButton } from "@/components/certificate-request";
 import { getDb } from "@/lib/db";
@@ -55,7 +55,7 @@ export default async function CertificatesPage() {
       <div>
         <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-navy-950">My certificates</h2>
         <p className="mt-1 text-[13px] text-ink-subtle">
-          Certificate status is checked against your completed language track and stored in the shared demonstration record.
+          Certificate status follows the language track you complete and is saved with your learner record.
         </p>
       </div>
 
@@ -70,7 +70,6 @@ export default async function CertificatesPage() {
           <Card className="p-5">
             <div className="flex items-center justify-between">
               <Badge tone="success"><ShieldCheck className="h-3 w-3" /> Approved certificate</Badge>
-              <DemoTag />
             </div>
             <h3 className="mt-3 text-[17px] font-semibold text-navy-900">Your certificate is ready</h3>
             <p className="mt-1 text-[12.5px] leading-6 text-ink-muted">

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Eye, EyeOff, GraduationCap, Loader2, Shield, UserRound } from "lucide-react";
-import { Badge, Button, Divider, Input, Label, Logo } from "./ui";
+import { AlertCircle, ChevronDown, Eye, EyeOff, GraduationCap, Loader2, Shield, UserRound } from "lucide-react";
+import { Button, Divider, Input, Label, Logo } from "./ui";
 
 interface DemoUser {
   id: string;
@@ -19,8 +19,8 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
-  const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [loading, setLoading] = useState<string | null>(null);
 
   function go(role: string) {
@@ -31,10 +31,12 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!email.trim() || !password) {
-      setError("Enter your email address and password.");
-      return;
-    }
+    const next: { email?: string; password?: string } = {};
+    if (!email.trim()) next.email = "Enter your email address.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = "Use an address like name@example.com.";
+    if (!password) next.password = "Enter your password.";
+    setFieldErrors(next);
+    if (Object.keys(next).length > 0) return;
     setLoading("form");
     try {
       const res = await fetch("/api/auth/login", {
@@ -44,13 +46,13 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Sign-in failed.");
+        setError(data.error ?? "Email or password not recognised. Try again or use a demo account below.");
         setLoading(null);
         return;
       }
       go(data.role);
     } catch {
-      setError("Could not reach the demo server. Is the app running?");
+      setError("The server did not respond. Check that the app is running, then try again.");
       setLoading(null);
     }
   }
@@ -82,7 +84,7 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
 
   return (
     <div className="animate-fade-up">
-      <div className="mb-8 lg:hidden">
+            <div className="mb-8 lg:hidden">
         <Logo />
       </div>
       <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-navy-950">Welcome back</h1>
@@ -97,15 +99,17 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
             autoComplete="email"
             placeholder="student@demo.ai4all.test"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-invalid={Boolean(error)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (fieldErrors.email) setFieldErrors((f) => ({ ...f, email: undefined }));
+            }}
+            aria-invalid={Boolean(fieldErrors.email || error)}
+            aria-describedby={fieldErrors.email ? "email-error" : undefined}
           />
+          {fieldErrors.email && <p id="email-error" className="mt-1 text-[11.5px] text-red-600">{fieldErrors.email}</p>}
         </div>
         <div>
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
-            <span className="mb-1.5 text-[11px] text-ink-faint">Prototype: no password recovery</span>
-          </div>
+          <Label htmlFor="password">Password</Label>
           <div className="relative">
             <Input
               id="password"
@@ -113,8 +117,13 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
               autoComplete="current-password"
               placeholder="Demo123!"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (fieldErrors.password) setFieldErrors((f) => ({ ...f, password: undefined }));
+              }}
               className="pr-10"
+              aria-invalid={Boolean(fieldErrors.password || error)}
+              aria-describedby={fieldErrors.password ? "password-error" : undefined}
             />
             <button
               type="button"
@@ -125,17 +134,12 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
               {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+          {fieldErrors.password && <p id="password-error" className="mt-1 text-[11.5px] text-red-600">{fieldErrors.password}</p>}
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink-muted">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => setRemember(e.target.checked)}
-            className="h-4 w-4 rounded border-line-strong text-navy-700 focus:ring-navy-200"
-          />
-          Keep me signed in on this device
-        </label>
+        <p className="text-[11.5px] leading-5 text-ink-faint">
+          This is a demonstration sign-in. Use a demo account below; no password recovery is available.
+        </p>
 
         {error && (
           <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[12.5px] text-red-700">
@@ -175,34 +179,39 @@ export function LoginForm({ demoUsers }: { demoUsers: DemoUser[]; initialUser?: 
         ))}
       </div>
 
-      <div className="mt-6 rounded-xl border border-line bg-[#fbfcfe] p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <p className="text-[12px] font-semibold text-navy-900">Demonstration accounts</p>
-          <Badge tone="warning">Demo only</Badge>
+      <details className="group mt-6 rounded-xl border border-line bg-[#fbfcfe]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block text-[12px] font-semibold text-navy-900">All demonstration accounts</span>
+            <span className="block text-[10.5px] text-ink-subtle">Seven prepared roles and certificate stages</span>
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint transition group-open:rotate-180" />
+        </summary>
+        <div className="border-t border-line px-4 pb-3 pt-2">
+          <div className="space-y-0.5">
+            {demoUsers.map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => demo(u.id, u.role)}
+                disabled={loading !== null}
+                className="flex w-full items-center justify-between gap-3 rounded-md px-1.5 py-1.5 text-left hover:bg-white"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-[12.5px] font-medium text-ink">{u.name}</span>
+                  <span className="block truncate text-[11px] text-ink-subtle">{u.title ?? u.email}</span>
+                </span>
+                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-teal-700">
+                  {loading === u.id ? "…" : u.role}
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 border-t border-line pt-2 text-[11px] text-ink-subtle">
+            Password for every account: <span className="font-mono font-medium text-ink-muted">Demo123!</span>
+          </p>
         </div>
-        <div className="space-y-1">
-          {demoUsers.map((u) => (
-            <button
-              key={u.id}
-              type="button"
-              onClick={() => demo(u.id, u.role)}
-              disabled={loading !== null}
-              className="flex w-full items-center justify-between gap-3 rounded-md px-1.5 py-1.5 text-left hover:bg-white"
-            >
-              <span className="min-w-0">
-                <span className="block truncate text-[12.5px] font-medium text-ink">{u.name}</span>
-                <span className="block truncate text-[11px] text-ink-subtle">{u.title ?? u.email}</span>
-              </span>
-              <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-teal-700">
-                {loading === u.id ? "…" : u.role}
-              </span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 border-t border-line pt-2 text-[11px] text-ink-subtle">
-          All demo accounts use the password <span className="font-mono font-medium text-ink-muted">Demo123!</span>
-        </p>
-      </div>
+      </details>
 
       <p className="mt-6 text-center text-[13px] text-ink-muted">
         New here?{" "}

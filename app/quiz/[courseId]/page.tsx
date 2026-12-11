@@ -40,7 +40,7 @@ export default async function QuizPage() {
             <span className="text-[13px] font-medium text-white">AI Fundamentals assessment</span>
           </div>
           <div className="ml-auto hidden items-center gap-1.5 text-[11px] text-white/45 sm:flex">
-            <ShieldCheck className="h-3.5 w-3.5" /> Monitored demonstration
+            <ShieldCheck className="h-3.5 w-3.5" /> Assessment session
           </div>
         </div>
       </header>
